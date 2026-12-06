@@ -682,7 +682,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
       <h2 id="cardTitle">Your card</h2>
 <div class="mcd" id="cCd">
       <p class="waitmsg" id="cCdWait" hidden></p>
-      <p class="mcdlabel" id="cCdLabel">Time left to edit your wishlist</p>
+      <p class="mcdlabel" id="cCdLabel"><span class="lbl-long">Time left to edit your wishlist</span><span class="lbl-short">Edits close in</span></p>
       <div class="mcdunits" id="cCdUnits" role="timer" aria-live="off">
         <div class="mu"><span class="mnum" data-u="d">00</span><span class="mlab">days</span></div>
         <div class="mu"><span class="mnum" data-u="h">00</span><span class="mlab">hrs</span></div>
@@ -719,6 +719,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
         <h3 id="cWhoTitle">Who's in <span id="cWhoN"></span></h3>
         <ul class="glist" id="cWhoList" tabindex="0" aria-label="Registered participants"></ul>
       </section>
+      <button class="btn outline whobtn" id="cWhoBtn" type="button" aria-haspopup="dialog">Who's in <span id="cWhoBtnN"></span></button>
       <button class="btn ghost" id="lockBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock my card</button>
     </div>
   </div>
@@ -779,6 +780,94 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
   .dwrap.revealed .reveal{display:contents}
   .dwrap.revealed .rleft{grid-column:1;display:flex;flex-direction:column;gap:14px}
   .dwrap.revealed .gtag{grid-column:2;grid-row:1 / span 3}
+}
+
+/* Who's in button and popup (phones only; tablets and computers show the list on the page) */
+.whobtn,.lbl-short{display:none}
+#dWho[hidden] + #dWhoBtn{display:none}
+#dWhoBtn{animation:up .5s .25s both}
+.whomodal .who{padding:0;background:none;box-shadow:none}
+.whomodal .glist{max-height:min(60vh,420px)}
+.whomodal #whoClose{margin-top:18px}
+
+/* Phones: every screen fits the screen height without scrolling.
+   --s runs from 0 (screen 520px tall or less) to 260px (780px or taller); each size goes from its
+   smallest to its usual value along it. On Your card and the reveal the page never scrolls:
+   a long wishlist scrolls inside the tag, and Who's in opens as a popup. */
+@media (max-width:699px){
+  :root{--s:clamp(0px,calc(100vh - 520px),260px)}
+  @supports (height:100svh){:root{--s:clamp(0px,calc(100svh - 520px),260px)}}
+  /* The "Secret Santa 2026" line sits level with the mute button instead of below a 72px gap */
+  #join,#back,#saved,#cardScr,#drawScr{padding-top:max(14px,env(safe-area-inset-top))}
+  #join,#back,#saved{padding-bottom:max(calc(12px + var(--s)*.0462),env(safe-area-inset-bottom))}
+  #cardScr,#drawScr{padding-bottom:max(calc(12px + var(--s)*.0615),env(safe-area-inset-bottom))}
+  #joinTag,#backTag,#cardTag,#drawTag{min-height:44px;display:flex;align-items:center;padding-right:120px}
+  .lede{font-size:calc(14px + var(--s)*.0077);line-height:1.4}
+  .btn{min-height:calc(46px + var(--s)*.0385)}
+  .btn.ghost{min-height:44px}
+  .card{padding:calc(10px + var(--s)*.0385) 18px;gap:calc(8px + var(--s)*.0231)}
+  /* Join */
+  .jwrap{gap:calc(8px + var(--s)*.0615)}
+  #join h2{font-size:min(clamp(34px,9.5vw,46px),calc(26px + var(--s)*.0769))}
+  .u{padding:calc(6px + var(--s)*.0231) 0 calc(5px + var(--s)*.0192)}
+  .num{font-size:min(clamp(28px,8.5vw,38px),calc(24px + var(--s)*.0538))}
+  .actions{gap:calc(4px + var(--s)*.0231);margin-top:0}
+  /* Welcome back */
+  .bwrap{gap:calc(8px + var(--s)*.0462)}
+  #back h2,#saved h2,#cardScr h2{font-size:min(clamp(32px,9vw,44px),calc(26px + var(--s)*.0692))}
+  .mcd{gap:calc(4px + var(--s)*.0154)}
+  .boxes input{height:calc(52px + var(--s)*.0462)}
+  /* Save your link */
+  .swrap{gap:calc(8px + var(--s)*.0538)}
+  .sintro{gap:calc(6px + var(--s)*.0308)}
+  .badge,.badge .disc{width:calc(40px + var(--s)*.1692);height:calc(40px + var(--s)*.1692)}
+  .badge svg{width:calc(22px + var(--s)*.0846);height:calc(22px + var(--s)*.0846)}
+  #linkStatus:empty{display:none}
+  .linkbox{padding:calc(10px + var(--s)*.0154);font-size:14px}
+  .tip,.remind{font-size:calc(13px + var(--s)*.0077)}
+  /* Draw: the bag */
+  .dwrap{gap:calc(8px + var(--s)*.0385)}
+  #drawScr h2{font-size:min(clamp(30px,8.5vw,42px),calc(24px + var(--s)*.0692))}
+  #sackPart{gap:calc(6px + var(--s)*.0308) !important}
+  .stage2{width:min(72vw,280px,calc(150px + var(--s)*.5))}
+  /* Your card and the reveal: everything shrinks to fit; the wishlist scrolls inside the tag */
+  .cwrap,.dwrap.revealed,.reveal{flex:0 1 auto;min-height:0}
+  .cwrap{gap:calc(10px + var(--s)*.0385)}
+  .chead{gap:calc(4px + var(--s)*.0154)}
+  .reveal{gap:calc(8px + var(--s)*.0308)}
+  .gtag{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:calc(30px + var(--s)*.0385) 18px calc(14px + var(--s)*.0308)}
+  .gtag>*{flex:none}
+  .reveal .gtag{margin-top:calc(14px + var(--s)*.0308)}
+  .from{font-size:calc(22px + var(--s)*.0385);margin-bottom:calc(8px + var(--s)*.0308)}
+  .giftee{font-size:min(clamp(30px,8.5vw,40px),calc(26px + var(--s)*.0538));margin-bottom:calc(8px + var(--s)*.0308)}
+  .wlabel{padding-top:calc(8px + var(--s)*.0231)}
+  .gtag .wtext{flex:0 1 auto;min-height:0;max-height:none}
+  .gtag .wtext.fade{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+  #cEdit{flex:0 1 auto;min-height:96px}
+  .tagbtns{margin-top:calc(10px + var(--s)*.0231)}
+  .saved:empty{display:none}
+  /* Your card's countdown on one line */
+  #cCd{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px}
+  #cCd .mcdlabel{font-size:13px}
+  #cCd .mcdunits{gap:4px}
+  #cCd .mu{min-width:0;flex-direction:row;align-items:baseline;gap:2px;padding:3px 6px}
+  #cCd .mnum{font-size:15px}
+  #cCd .mlab{font-size:10px}
+  .lbl-long{display:none}
+  .lbl-short{display:inline}
+  /* Copy link and Who's in side by side; the list opens in a popup; Lock sits by the mute button */
+  .cside{flex-direction:row;gap:10px}
+  .cside>*{flex:1 1 0}
+  .card.mini{padding:0;background:none;box-shadow:none;backdrop-filter:none}
+  .mini .cardlabel,.mini .linkbox{display:none}
+  .mini.showlink .linkbox{display:block}
+  .whobtn{display:block}
+  #cardScr .who,#drawScr .who{display:none}
+  #lockBtn,#drawLock{position:absolute;top:max(14px,env(safe-area-inset-top));right:64px;width:auto;min-height:44px;padding:0 12px}
+}
+/* Phones turned sideways (too short to fit): keep the whole wishlist and let the page scroll instead */
+@media (max-width:699px) and (max-height:519px){
+  .gtag .wtext{flex-shrink:0}
 }
 </style>
 <section id="drawScr" class="screen" hidden aria-labelledby="drawTitle">
@@ -875,6 +964,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
         <h3 id="dWhoTitle">Who's in <span id="dWhoN"></span></h3>
         <ul class="glist" id="dWhoList" tabindex="0" aria-label="Registered participants"></ul>
       </section>
+        <button class="btn outline whobtn" id="dWhoBtn" type="button" aria-haspopup="dialog">Who's in <span id="dWhoBtnN"></span></button>
         <button class="btn ghost" id="drawLock" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock</button>
       </div>
     </div>
@@ -889,6 +979,14 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
       <button class="btn primary" id="dKeep" type="button">Keep editing</button>
       <button class="btn ghost" id="dDiscard" type="button">Discard</button>
     </div>
+  </div>
+</div>
+
+<!-- Who's in on phones: the list from Your card or the reveal is moved in here while open -->
+<div class="scrim" id="whoModal" hidden>
+  <div class="modal whomodal" role="dialog" aria-modal="true" aria-label="Who's in">
+    <div id="whoSlot"></div>
+    <button class="btn plain" id="whoClose" type="button">Close</button>
   </div>
 </div>
 
@@ -1850,7 +1948,17 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
     $('cEmpty').textContent = regOpen()
       ? 'Your wishlist is empty. Add a few ideas to help your Secret Santa.'
       : 'Your wishlist is empty.';
+    requestAnimationFrame(updateWishFade);
   }
+  // On phones a long wishlist scrolls inside the tag; a soft fade at the bottom shows there's more.
+  function updateWishFade() {
+    for (const id of ['cWish', 'gWish']) {
+      const el = $(id);
+      el.classList.toggle('fade', el.scrollHeight - el.clientHeight - el.scrollTop > 4);
+    }
+  }
+  for (const id of ['cWish', 'gWish']) $(id).addEventListener('scroll', updateWishFade, { passive: true });
+  addEventListener('resize', () => requestAnimationFrame(updateWishFade));
   function openCard(card, pin) {
     if (phase() === 'draw') { openDraw(card, pin); return; }
     rememberMe(card.id, card.name);
@@ -1861,6 +1969,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
     $('cFrom').textContent = 'From: ' + card.name;
     $('cSaved').textContent = ''; $('cSaved').classList.remove('bad');
     $('cLink').textContent = linkFor(card.id);
+    $('cLink').closest('.mini').classList.remove('showlink');
     $('cCopy').querySelector('span').textContent = 'Copy link';
     tickMinis('cCd');
     renderWho('c');
@@ -1917,6 +2026,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
 
   /* Lock: back to Welcome back, PIN needed again */
   function lockCard(message, force) {
+    closeWho();
     if (!force && dirty()) { askDiscard(() => lockCard(message, true)); return; }
     clearTimeout(idleT);
     editing = false;
@@ -1951,6 +2061,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
       $('revealTag').classList.remove('settle', 'flip');
       $('dWho').hidden = false;
       show(drawScr);
+      requestAnimationFrame(updateWishFade);
       bumpIdle();
       return;
     }
@@ -2030,6 +2141,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
         tag.classList.add('settle');
         $('dWho').hidden = false;
         updateWhoFade($('dWhoList'));
+        updateWishFade();
         m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }).onfinish = () => m.remove();
         card.style.visibility = '';
         $('stage2').classList.remove('popped', 'flipped');
@@ -2044,6 +2156,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
     const list = $(p + 'WhoList');
     const names = session.participants || [];
     $(p + 'WhoN').textContent = '(' + names.length + ')';
+    $(p + 'WhoBtnN').textContent = '(' + names.length + ')';
     list.textContent = '';
     for (const n of names) {
       const li = document.createElement('li');
@@ -2093,7 +2206,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
   }
   function showReveal() {
     $('dWho').hidden = false;
-    requestAnimationFrame(() => updateWhoFade($('dWhoList')));
+    requestAnimationFrame(() => { updateWhoFade($('dWhoList')); updateWishFade(); });
     $('sackPart').hidden = true;
     $('revealPart').hidden = false;
     $('dwrap').classList.add('revealed');
@@ -2117,9 +2230,45 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
 
   $('cCopy').addEventListener('click', async () => {
     const label = $('cCopy').querySelector('span');
-    label.textContent = (await copyText($('cLink').textContent)) ? 'Copied!' : 'Press and hold the link to copy';
+    const copied = await copyText($('cLink').textContent);
+    label.textContent = copied ? 'Copied!' : 'Press and hold the link to copy';
+    // On phones the link itself is hidden; show it if copying didn't work.
+    if (!copied) $('cLink').closest('.mini').classList.add('showlink');
     clearTimeout(cCopyT);
     cCopyT = setTimeout(() => { label.textContent = 'Copy link'; }, 2000);
+  });
+
+  /* Who's in popup (phones): the page's own list is moved into the popup while it's open, then put back */
+  const whoModal = $('whoModal');
+  let whoHome = null, whoOpener = null;
+  function openWho(p) {
+    const sec = $(p + 'Who');
+    whoHome = { sec, parent: sec.parentNode, next: sec.nextSibling };
+    whoOpener = $(p + 'WhoBtn');
+    $('whoSlot').appendChild(sec);
+    whoModal.hidden = false;
+    layoutWho($(p + 'WhoList'));
+    setTimeout(() => $('whoClose').focus(), 30);
+  }
+  function closeWho() {
+    if (whoModal.hidden) return;
+    whoModal.hidden = true;
+    if (whoHome) { whoHome.parent.insertBefore(whoHome.sec, whoHome.next); whoHome = null; }
+    if (whoOpener && whoOpener.offsetParent) whoOpener.focus({ preventScroll: true });
+    whoOpener = null;
+  }
+  $('cWhoBtn').addEventListener('click', () => openWho('c'));
+  $('dWhoBtn').addEventListener('click', () => openWho('d'));
+  $('whoClose').addEventListener('click', closeWho);
+  whoModal.addEventListener('click', (e) => { if (e.target === whoModal) closeWho(); });
+  whoModal.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeWho();
+    if (e.key === 'Tab') {
+      // Keep focus inside the popup: the list and the Close button.
+      const list = $('whoSlot').querySelector('.glist'), c = $('whoClose');
+      e.preventDefault();
+      (document.activeElement === c ? list : c).focus();
+    }
   });
 
   /* "Discard your changes?" */
