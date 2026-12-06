@@ -1659,7 +1659,10 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
       if (res && res.ok) {
         rememberMe(res.id, name);
         modal.hidden = true;
-        justJoined = { id: res.id, name, wishlist: fWish.value.trim(), pin: fPin.value };
+        // Who's in: the names already registered (sent with the reply) plus you.
+        const names = (res.participants || []).concat(name)
+          .sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+        justJoined = { id: res.id, name, wishlist: fWish.value.trim(), pin: fPin.value, participants: names };
         showSaved(res.id, name);
         return;
       }
