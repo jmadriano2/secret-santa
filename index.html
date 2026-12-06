@@ -329,6 +329,26 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
 .rsubmit{margin-top:4px}
 .ferr{margin:0;padding:12px 14px;border-radius:12px;background:#FBE3E6;color:#8E0F22;font-size:14px}
 @keyframes sheet{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+/* Phones: the form shrinks with the screen height so the Join button fits without scrolling.
+   --s runs from 0 (screen 460px tall or less) to 260px (720px or taller); each size goes from its
+   smallest to its usual value along it. Typing stays 16px (iPhones zoom in on smaller) and fields
+   and buttons stay at least 44px tall. The wishlist box takes whatever height is left. */
+@media (max-width:699px){
+  #register{--s:clamp(0px,calc(100vh - 460px),260px)}
+  @supports (height:100svh){#register{--s:clamp(0px,calc(100svh - 460px),260px)}}
+  .rtop{padding-top:max(calc(4px + var(--s)*.0385),env(safe-area-inset-top));padding-bottom:calc(var(--s)*.0462)}
+  .rcard{display:flex;flex-direction:column;padding-top:calc(12px + var(--s)*.0615);padding-bottom:max(calc(12px + var(--s)*.0615),env(safe-area-inset-bottom))}
+  .rform{flex:1 1 auto;gap:calc(6px + var(--s)*.0462)}
+  .rhead h2{margin-bottom:calc(2px + var(--s)*.0154);font-size:min(clamp(28px,7.5vw,36px),calc(22px + var(--s)*.0539))}
+  .rhead p{font-size:calc(13px + var(--s)*.0077)}
+  #register .field{gap:calc(3px + var(--s)*.0154)}
+  #register .field label{font-size:calc(13px + var(--s)*.0077)}
+  #register .inp{padding-top:calc(11px + var(--s)*.0077);padding-bottom:calc(11px + var(--s)*.0077)}
+  #register .help{font-size:calc(12px + var(--s)*.0038)}
+  .f-wish{flex:1 1 auto}
+  #register textarea.inp{flex:1 1 0;height:0;min-height:calc(74px + var(--s)*.0923);resize:none}
+  #register .rsubmit{min-height:calc(46px + var(--s)*.0385);margin-top:calc(var(--s)*.0154)}
+}
 @media (min-width:700px){
   #register{justify-content:safe center;padding:24px}
   .rtop{padding:0 0 12px;max-width:560px}
@@ -376,7 +396,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
     <form class="rform" id="regForm" novalidate>
       <div class="rhead">
         <h2 id="regTitle">Tell Santa about you</h2>
-        <p>Your wishlist only goes to the person who draws your name.</p>
+        <p>Only your Secret Santa will see your wishlist.</p>
       </div>
       <div class="field f-name">
         <label for="fName">Your name</label>
@@ -386,7 +406,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
       <div class="field f-wish">
         <label for="fWish">Wishlist</label>
         <textarea class="inp" id="fWish" name="wishlist" maxlength="1000" rows="5" placeholder="Gift ideas, sizes, favourite colours, or things you'd rather not get"></textarea>
-        <p class="help">Tip: list 3–5 ideas at different prices. You can edit this until registration closes.</p>
+        <p class="help">List 3–5 ideas. You can edit it until sign-ups close.</p>
       </div>
       <div class="field f-pin">
         <label for="fPin">4-digit PIN</label>
@@ -396,7 +416,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
-        <p class="help" id="hPin">You'll use it to open your card and to see who you drew.</p>
+        <p class="help" id="hPin">To open your card and see who you drew.</p>
         <p class="err" id="ePin" hidden></p>
       </div>
       <p class="ferr" id="fErr" hidden></p>
