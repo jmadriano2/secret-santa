@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE festive, playful, quick. IDEA a gift being unwrapped on a winter night.
+   PICTURE the welcome sequence itself: snow, a swinging gift, bouncing letters, a stamped year.
+   COLOUR evergreen night field, Santa red, ribbon gold. TYPE Bricolage Grotesque display + DM Sans.
+   LAYOUT one centred stage filling the screen; Skip top-right; progress at the bottom. */
+:root{color-scheme:dark;--bg:#0F3D2E;--bg2:#164E3B;--red:#D7263D;--red2:#E8414F;--gold:#F2C14E;--ink:#fff;--soft:#CFE3DA}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center;transition:opacity .6s ease,transform .6s ease}
+.screen[hidden]{display:none}
+.leaving{opacity:0;transform:scale(1.04);pointer-events:none}
+#snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.flk{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear infinite}
+#music{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:20;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:22px;background:rgba(10,42,32,.75);box-shadow:0 0 0 1.5px rgba(255,255,255,.25);cursor:pointer}
+#music:hover{background:rgba(10,42,32,.95)}
+#music[hidden]{display:none}
+#music.show{animation:fade .5s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#music svg{width:22px;height:22px}
+.deco{position:absolute;z-index:0;pointer-events:none;width:clamp(110px,30vw,200px)}
+.deco svg{display:block;width:100%;height:auto;overflow:visible}
+.tl{top:0;left:0}.tr{top:0;right:0;transform:scaleX(-1)}
+.bulb{animation:tw 1.4s ease-in-out infinite alternate}
+.candles{width:clamp(70px,10vw,110px);bottom:max(16px,env(safe-area-inset-bottom))}
+.bl{left:16px}.br{right:16px;transform:scaleX(-1)}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .18s ease-in-out infinite alternate}
+@media (max-width:699px){.candles{display:none}}
+#welcome.ready{cursor:pointer}
+@keyframes tw{from{opacity:.3}to{opacity:1}}
+@keyframes flick{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.9,1.12) rotate(3deg)}}
+/* Welcome sizes follow the smaller of width and height (--vh), so short landscape screens shrink too */
+:root{--vh:1vh}
+@supports (height:1dvh){:root{--vh:1dvh}}
+.stage{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;max-width:640px;width:100%}
+.fit{display:flex;flex-direction:column;align-items:center;gap:6px;transform-origin:50% 50%}
+.gift{width:clamp(64px,min(22vw,calc(var(--vh)*12)),112px);animation:drop .8s .05s cubic-bezier(.3,1.3,.5,1) both}
+.gift svg{width:100%;height:auto;display:block;transform-origin:50% 90%;animation:sway 2.4s 1s ease-in-out infinite}
+.l1{margin:14px 0 0;font:800 clamp(40px,min(16vw,calc(var(--vh)*10)),96px)/1 'Bricolage Grotesque',sans-serif;color:var(--gold);letter-spacing:-.01em;animation:welcome .8s .4s cubic-bezier(.3,1.5,.5,1) both}
+.l2{margin:4px 0 2px;font-size:clamp(16px,min(4.8vw,calc(var(--vh)*3.4)),24px);font-weight:500;color:var(--soft);animation:up .6s 1.1s both}
+h1{margin:0;font:800 clamp(36px,min(13.5vw,calc(var(--vh)*9)),84px)/1.04 'Bricolage Grotesque',sans-serif;text-wrap:balance}
+.w{display:inline-block;white-space:nowrap;margin:0 .12em}
+.ltr{display:inline-block;animation:pop .55s cubic-bezier(.3,1.5,.5,1) both}
+.yearbox{position:relative;margin-top:clamp(12px,calc(var(--vh)*2.5),22px)}
+.year{position:relative;padding:4px 26px;border-radius:14px;background:var(--red);box-shadow:0 0 0 4px var(--gold),0 12px 28px rgba(0,0,0,.3);font:800 clamp(40px,min(15vw,calc(var(--vh)*8)),76px)/1.1 'Bricolage Grotesque',sans-serif;animation:stamp .6s 2.8s cubic-bezier(.3,1.4,.5,1) both}
+.cf{position:absolute;left:50%;top:50%;width:8px;height:13px;margin:-6px 0 0 -4px;border-radius:2px;animation:burst 1.1s 3s ease-out both}
+#welcome{justify-content:space-between;padding-top:max(72px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+#welcome .stage{flex:1 1 auto;justify-content:center;min-height:0}
+.foot{flex:none;position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:16px}
+#cont{display:flex;justify-content:center;animation:up .5s calc(var(--dur) + .4s) both}
+#cont span{animation:pulse 1.4s calc(var(--dur) + 1s) ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+#cont button{min-height:44px;padding:0 20px;border:0;background:none;color:var(--gold);font-weight:700;font-size:15px;cursor:pointer}
+.track{position:relative;width:min(100%,520px);height:84px}
+.trail{position:absolute;left:8px;right:56px;top:30px;height:2px;background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 12px);opacity:.7;transform-origin:left;animation:grow var(--dur) linear both}
+.house{position:absolute;right:0;bottom:0;width:76px}
+.house svg{display:block;width:100%;height:auto}
+.puff{position:absolute;right:18px;bottom:62px;width:14px;height:14px;border-radius:50%;background:#fff;opacity:0;animation:puff 1s var(--dur) ease-out both}
+.sleigh{position:absolute;left:0;top:6px;width:124px;transform-origin:20px 36px;animation:fly var(--dur) cubic-bezier(.45,.05,.55,.95) both}
+.sleigh svg{display:block;width:100%;height:auto;animation:bob .45s ease-in-out infinite alternate}
+@keyframes fly{0%{left:0;transform:none;opacity:1}82%{left:calc(100% - 190px);transform:translateY(-8px) rotate(-3deg);opacity:1}100%{left:calc(100% - 66px);transform:translateY(30px) rotate(12deg) scale(.2);opacity:0}}
+@keyframes bob{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
+@keyframes puff{0%{opacity:0;transform:scale(.4)}30%{opacity:.9}100%{opacity:0;transform:translateY(-26px) scale(2.2)}}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes welcome{0%{opacity:0;transform:scale(.4) translateY(30px)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:translateY(48px) scale(.3)}60%{opacity:1;transform:translateY(-10px) scale(1.15)}100%{opacity:1;transform:none}}
+@keyframes stamp{0%{opacity:0;transform:scale(2.6) rotate(-16deg)}70%{opacity:1;transform:scale(.92) rotate(-4deg)}100%{opacity:1;transform:rotate(-4deg)}}
+@keyframes burst{0%{opacity:0;transform:rotate(var(--a)) translateY(0)}5%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(var(--d)) rotate(220deg)}}
+@keyframes fall{from{transform:translate(0,-20px)}to{transform:translate(var(--x),105vh)}}
+@keyframes drop{0%{opacity:0;transform:translateY(-120px)}100%{opacity:1;transform:none}}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+</style>
+<div id="backdrop" aria-hidden="true" style="position:fixed;inset:0;overflow:hidden;pointer-events:none">
+  <div id="snow"></div>
+  <div class="deco tl"><svg class="lights" viewBox="0 0 180 180"></svg></div>
+  <div class="deco tr"><svg class="lights" viewBox="0 0 180 180"></svg></div>
+  <div class="deco candles bl"><svg class="candle-svg" viewBox="0 0 90 110"></svg></div>
+  <div class="deco candles br"><svg class="candle-svg" viewBox="0 0 90 110"></svg></div>
+</div>
+
+<style>
+#gate{gap:28px;cursor:pointer}
+#gate.loading{cursor:progress}
+.gwrap{position:relative;width:clamp(160px,46vw,230px);animation:giftin .6s cubic-bezier(.3,1.4,.5,1) both}
+#gate.loading .gwrap{display:none}
+.spin{display:none;width:52px;height:52px;border-radius:50%;border:5px solid rgba(255,255,255,.15);border-top-color:var(--gold);border-right-color:var(--red);animation:rot .9s linear infinite}
+#gate.loading .spin{display:block}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes giftin{0%{opacity:0;transform:scale(.3) translateY(30px)}100%{opacity:1;transform:none}}
+.gbtn{position:relative;z-index:1;display:block;width:100%;padding:0;border:0;border-radius:28px;background:none;cursor:pointer}
+.gbtn svg{display:block;width:100%;height:auto;overflow:visible}
+.glow{position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(circle,rgba(242,193,78,.3),rgba(242,193,78,0) 62%);animation:breathe 2.6s ease-in-out infinite}
+.gbox{transform-box:fill-box;transform-origin:50% 100%;animation:tremble .28s linear infinite}
+.lid{transform-box:fill-box;transform-origin:50% 100%;animation:rattle 1.1s linear infinite}
+.peek{opacity:0;animation:peek 1.1s linear infinite}
+.opening .peek{animation:none;opacity:1}
+@keyframes rattle{0%,100%{transform:translateY(-1px) rotate(0)}8%{transform:translateY(-4px) rotate(-3deg)}16%{transform:translateY(-1px) rotate(2deg)}25%{transform:translateY(-7px) rotate(3deg)}33%{transform:translateY(-2px) rotate(-2deg)}42%{transform:translateY(-5px) rotate(-4deg)}50%{transform:translateY(0) rotate(1deg)}60%{transform:translateY(-10px) rotate(5deg)}68%{transform:translateY(-2px) rotate(-3deg)}77%{transform:translateY(-6px) rotate(2deg)}86%{transform:translateY(-1px) rotate(-2deg)}93%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes peek{0%,16%,33%,50%,68%,86%,100%{opacity:.25}25%{opacity:.7}42%{opacity:.55}60%{opacity:1}77%{opacity:.65}93%{opacity:.5}}
+@keyframes tremble{0%,100%{transform:none}25%{transform:rotate(-1deg)}75%{transform:rotate(1deg)}}
+.gsp{position:absolute;left:50%;top:40%;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;opacity:0}
+.opening .gbox{animation:squish .35s ease-out both}
+.opening .lid{animation:lidoff .75s cubic-bezier(.25,.8,.4,1) both}
+.opening .gsp{animation:burst .9s .1s ease-out both}
+.opening .glow{animation:flash .7s ease-out both}
+@keyframes twitch{0%,68%,100%{transform:none}72%{transform:rotate(-8deg) scale(1.05,.95)}76%{transform:rotate(7deg) translateY(-8px)}80%{transform:rotate(-6deg)}84%{transform:rotate(4deg) translateY(-3px)}88%{transform:rotate(-2deg)}92%{transform:none}}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.75}}
+@keyframes squish{0%{transform:none}40%{transform:scale(1.12,.86)}100%{transform:scale(1)}}
+@keyframes lidoff{0%{transform:none;opacity:1}100%{transform:translate(40px,-170px) rotate(40deg);opacity:0}}
+@keyframes flash{0%{transform:scale(1);opacity:1}100%{transform:scale(2.2);opacity:0}}
+</style>
+<section id="gate" class="screen loading" aria-label="Open your gift">
+  <div class="spin" role="status" aria-label="Loading"></div>
+  <div class="gwrap">
+    <div class="glow"></div>
+    <div id="sparks"></div>
+    <button class="gbtn" id="giftBtn" type="button" aria-label="Open the gift">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <g class="gbox">
+          <rect x="20" y="56" width="80" height="56" rx="5" fill="#D7263D"/>
+          <rect x="20" y="56" width="80" height="8" fill="#B81F33"/>
+          <rect x="55" y="56" width="10" height="56" fill="#F2C14E"/>
+          <g class="peek">
+            <ellipse cx="60" cy="56" rx="38" ry="7" fill="#FFF4D6" style="filter:blur(4px)"/>
+            <path d="M40 54 L34 38 M60 52 L60 30 M80 54 L86 38" stroke="#FFF4D6" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+          </g>
+          <g class="lid">
+            <rect x="14" y="40" width="92" height="19" rx="4" fill="#E8414F"/>
+            <rect x="55" y="40" width="10" height="19" fill="#F2C14E"/>
+            <path d="M60 40c-8-16-30-19-30-5 0 8 16 8 30 5zM60 40c8-16 30-19 30-5 0 8-16 8-30 5z" fill="none" stroke="#F2C14E" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="60" cy="40" r="5" fill="#F2C14E"/>
+          </g>
+        </g>
+      </svg>
+    </button>
+  </div>
+</section>
+
+<section id="welcome" class="screen" aria-label="Welcome" hidden>
+  <div class="stage">
+   <div class="fit" id="fit">
+    <div class="gift" aria-hidden="true">
+      <svg viewBox="0 0 88 88">
+        <rect x="14" y="38" width="60" height="40" rx="4" fill="#D7263D"/>
+        <rect x="14" y="38" width="60" height="6" fill="#B81F33"/>
+        <rect x="10" y="28" width="68" height="14" rx="3" fill="#E8414F"/>
+        <rect x="39" y="28" width="10" height="50" fill="#F2C14E"/>
+        <path d="M44 28c-6-12-22-14-22-4 0 6 12 6 22 4zM44 28c6-12 22-14 22-4 0 6-12 6-22 4z" fill="none" stroke="#F2C14E" stroke-width="4" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <p class="l1" id="l1"></p>
+    <p class="l2" id="l2"></p>
+    <h1 id="title"></h1>
+    <div class="yearbox">
+      <div id="confetti" aria-hidden="true"></div>
+      <div class="year" id="year"></div>
+    </div>
+   </div>
+  </div>
+  <div class="foot">
+    <div id="cont"><button type="button"><span>Tap anywhere to continue</span></button></div>
+    <div class="track" aria-hidden="true">
+      <div class="trail"></div>
+      <div class="house">
+        <svg viewBox="0 0 76 64">
+          <rect x="44" y="6" width="14" height="24" fill="#9E1B2C"/>
+          <rect x="42" y="3" width="18" height="6" rx="3" fill="#fff"/>
+          <path d="M4 36 L38 12 L72 36 Z" fill="#1E5A45"/>
+          <path d="M4 36 L38 12 L72 36" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+          <rect x="10" y="36" width="56" height="28" fill="#6B2230"/>
+          <rect x="18" y="42" width="12" height="12" rx="1" fill="#F2C14E"/>
+          <rect x="44" y="44" width="12" height="20" rx="1" fill="#3E1219"/>
+        </svg>
+      </div>
+      <span class="puff"></span>
+      <div class="sleigh">
+        <svg viewBox="0 0 124 44">
+          <defs>
+            <g id="deer">
+              <ellipse cx="12" cy="22" rx="11" ry="5.5" fill="#A0673A"/>
+              <path d="M20 19 L25 12" stroke="#A0673A" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="26" cy="11" r="4" fill="#A0673A"/>
+              <path d="M24 8 L22 2 M22 4 L19 3 M28 8 L30 2 M30 4 L33 3" stroke="#E9D3A6" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+              <path d="M5 26 L1 33 M9 26 L8 34 M16 26 L20 33 M20 25 L25 31" stroke="#A0673A" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+          </defs>
+          <path d="M34 18 L60 18 M62 18 L92 18" stroke="#F2C14E" stroke-width="1.2"/>
+          <use href="#deer" x="52" y="4"/>
+          <use href="#deer" x="86" y="2"/>
+          <circle cx="114" cy="13" r="2.2" fill="#FF3B4E"/>
+          <rect x="9" y="17" width="13" height="10" rx="3" fill="#D7263D"/>
+          <circle cx="16" cy="12" r="4.5" fill="#F5C9A8"/>
+          <circle cx="16" cy="15.5" r="3.6" fill="#fff"/>
+          <path d="M11 10 L16 2 L21 10 Z" fill="#D7263D"/>
+          <circle cx="16" cy="2.5" r="2" fill="#fff"/>
+          <path d="M2 22 H32 L36 14 H40 L36 28 A6 6 0 0 1 30 33 H6 Z" fill="#E8414F"/>
+          <path d="M4 38 H34 Q42 38 42 31" fill="none" stroke="#F2C14E" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M10 33 V38 M28 33 V38" stroke="#F2C14E" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+/* Shared buttons */
+.btn{width:100%;min-height:56px;padding:0 22px;border:0;border-radius:28px;font:700 17px 'DM Sans',sans-serif;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,opacity .2s}
+.btn.primary{background:var(--red);color:#fff;box-shadow:0 6px 0 #9E1B2C}
+.btn.primary:active{transform:translateY(4px);box-shadow:0 2px 0 #9E1B2C}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:0 6px 0 #9E1B2C}
+.btn.ghost{min-height:48px;background:none;color:var(--soft);font-weight:500;font-size:15px}
+.btn.ghost:hover{color:#fff}
+
+/* Join screen */
+#join{overflow-y:auto;justify-content:safe center;padding:max(72px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+.jwrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:24px;text-align:left}
+.tag{margin:0;font-size:15px;font-weight:700;color:var(--gold)}
+#join h2{margin:0;font:800 clamp(34px,9.5vw,46px)/1.06 'Bricolage Grotesque',sans-serif;text-wrap:balance}
+.lede{margin:0;font-size:16px;color:var(--soft);max-width:38ch}
+.card{border-radius:22px;background:rgba(22,78,59,.88);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 14px 30px rgba(0,0,0,.25);padding:20px 18px;display:flex;flex-direction:column;gap:14px;backdrop-filter:blur(4px)}
+.cdlabel{margin:0;font-size:14px;font-weight:500;color:var(--soft)}
+.units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.u{border-radius:14px;background:var(--bg);padding:12px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden}
+.num{display:block;font:800 clamp(28px,8.5vw,38px)/1.1 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+/* Odometer digits: each digit is a one-line window; a changed digit rolls in from the top (no fading) */
+.dg{display:inline-block;height:1.1em;overflow:hidden;vertical-align:top}
+.strip{display:flex;flex-direction:column}
+.strip>span{display:block;height:1.1em;line-height:1.1em}
+.strip.go{animation:roll .45s cubic-bezier(.3,.9,.4,1) both}
+@keyframes roll{from{transform:translateY(-50%)}to{transform:none}}
+.lab{font-size:12px;color:#B9D3C8}
+.cddate{margin:0;font-size:14px;color:var(--gold)}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.declined{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.declined p{margin:0;color:var(--soft)}
+.closednote{margin:0;font-size:15px;color:var(--soft)}
+#join.enter .jwrap>*{animation:up .5s both}
+#join.enter .jwrap>:nth-child(2){animation-delay:.08s}
+#join.enter .jwrap>:nth-child(3){animation-delay:.16s}
+#join.enter .jwrap>:nth-child(4){animation-delay:.26s}
+#join.enter .jwrap>:nth-child(n+5){animation-delay:.36s}
+/* Wide screens (tablets in landscape, laptops): text + buttons on the left, countdown on the right */
+@media (min-width:900px){
+  .jwrap{max-width:1040px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px;row-gap:20px;align-items:center;
+    grid-template-areas:"tag card" "title card" "lede card" "act card" "find card"}
+  #joinTag{grid-area:tag}#joinTitle{grid-area:title}#joinLede{grid-area:lede}
+  .jwrap>.card{grid-area:card}
+  #joinActions,#declined,#closedNote{grid-area:act}
+  #findBtn{grid-area:find;justify-self:start}
+}
+
+/* Placeholder for the next screen */
+.enter{animation:up .5s both}
+</style>
+<section id="join" class="screen" hidden aria-labelledby="joinTitle">
+  <div class="jwrap">
+    <p class="tag" id="joinTag">Secret Santa 2026</p>
+    <h2 id="joinTitle">Want to join the gift exchange?</h2>
+    <p class="lede" id="joinLede">Sign up before the countdown ends. Once registration closes, come back here to draw your giftee.</p>
+    <div class="card" id="cdCard" role="timer" aria-live="off">
+      <p class="cdlabel" id="cdLabel">Registration closes in</p>
+      <p class="waitmsg" id="cdWait" hidden></p>
+      <div class="units" id="cdUnits">
+        <div class="u"><span class="num" id="cdD">00</span><span class="lab">Days</span></div>
+        <div class="u"><span class="num" id="cdH">00</span><span class="lab">Hours</span></div>
+        <div class="u"><span class="num" id="cdM">00</span><span class="lab">Minutes</span></div>
+        <div class="u"><span class="num" id="cdS">00</span><span class="lab">Seconds</span></div>
+      </div>
+      <p class="cddate" id="cdDate"></p>
+    </div>
+    <div class="actions" id="joinActions">
+      <p class="joinnote" id="joinNote" role="status" hidden></p>
+      <button class="btn primary" id="yesBtn" type="button">Yes, count me in!</button>
+      <button class="btn ghost" id="noBtn" type="button">Not this year</button>
+    </div>
+    <div class="declined" id="declined" hidden>
+      <p>No worries! You can still join any time before the countdown ends.</p>
+      <button class="btn ghost" id="undoNo" type="button">Actually, count me in</button>
+    </div>
+    <p class="closednote" id="closedNote" hidden>If you signed up, you can still open your card. Come back once the draw opens to pick your giftee.</p>
+    <button class="linkbtn" id="findBtn" type="button">Already registered? <u>Open my card</u></button>
+  </div>
+</section>
+
+<style>
+/* Registration: a cream card on the green night */
+#register{justify-content:flex-start;padding:0;overflow-y:auto}
+.rtop{width:100%;max-width:960px;display:flex;align-items:center;gap:6px;padding:max(14px,env(safe-area-inset-top)) 72px 12px 10px;flex:none}
+.back{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:22px;background:none;color:#fff;cursor:pointer}
+.back:hover{background:rgba(255,255,255,.12)}
+.rtop .tag{font-size:15px}
+.rcard{width:100%;max-width:560px;flex:1 0 auto;background:#FBF7EF;color:#1B1B1B;border-radius:28px 28px 0 0;padding:28px 22px max(28px,env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25);text-align:left}
+#register.enter .rcard{animation:sheet .5s cubic-bezier(.3,1.1,.5,1) both}
+.rform{display:flex;flex-direction:column;gap:18px;margin:0}
+.rhead h2{margin:0 0 6px;font:800 clamp(28px,7.5vw,36px)/1.08 'Bricolage Grotesque',sans-serif;color:#0F3D2E}
+.rhead p{margin:0;font-size:15px;color:#5A5348}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:15px;font-weight:700;color:#0F3D2E}
+.field label small{font-weight:500;color:#6B6356}
+.inp{width:100%;border:2px solid #D9D2C3;border-radius:14px;background:#fff;padding:13px 14px;font:400 16px 'DM Sans',sans-serif;color:#1B1B1B}
+.inp::placeholder{color:#8A8174}
+.inp:focus{outline:none;border-color:#0F3D2E;box-shadow:0 0 0 3px rgba(15,61,46,.15)}
+.inp[aria-invalid=true]{border-color:#B3122A}
+textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
+.help{margin:0;font-size:13px;color:#6B6356}
+.err{margin:0;font-size:14px;font-weight:500;color:#B3122A}
+.pinrow{position:relative}
+.pinrow .inp{padding-right:56px;letter-spacing:.4em;font-weight:700}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:#5A5348;cursor:pointer}
+.eye:hover{background:#F1EBDF}
+.rsubmit{margin-top:4px}
+.ferr{margin:0;padding:12px 14px;border-radius:12px;background:#FBE3E6;color:#8E0F22;font-size:14px}
+@keyframes sheet{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+@media (min-width:700px){
+  #register{justify-content:safe center;padding:24px}
+  .rtop{padding:0 0 12px;max-width:560px}
+  .rcard{flex:none;border-radius:28px;padding:32px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+}
+@media (min-width:900px){
+  .rtop,.rcard{max-width:960px}
+  .rform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px;row-gap:18px;
+    grid-template-areas:"head wish" "name wish" "pin wish" "ferr submit"}
+  .rhead{grid-area:head}.f-name{grid-area:name}.f-pin{grid-area:pin}
+  .f-wish{grid-area:wish}.f-wish textarea{flex:1}
+  .ferr{grid-area:ferr}.rsubmit{grid-area:submit;align-self:end}
+}
+
+/* PIN confirmation modal */
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(6,26,19,.72);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
+.modal{width:100%;max-width:480px;max-height:100%;overflow-y:auto;background:#FBF7EF;color:#1B1B1B;border-radius:28px 28px 0 0;padding:26px 22px max(24px,env(safe-area-inset-bottom));text-align:left;animation:sheet .4s cubic-bezier(.3,1.1,.5,1) both}
+.modal h3{margin:0 0 14px;font:800 28px/1.1 'Bricolage Grotesque',sans-serif;color:#0F3D2E}
+.points{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:12px}
+.points li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:#3B352D}
+.points svg{flex:none;width:36px;height:36px;padding:7px;border-radius:12px;background:#0F3D2E;color:var(--gold)}
+.plabel{display:block;margin:0 0 10px;font-size:15px;font-weight:700;color:#0F3D2E}
+.boxes{display:flex;gap:10px}
+.boxes input{width:56px;height:64px;border:2px solid #D9D2C3;border-radius:14px;background:#fff;text-align:center;font:800 28px 'Bricolage Grotesque',sans-serif;color:#0F3D2E}
+.boxes input:focus{outline:none;border-color:#0F3D2E;box-shadow:0 0 0 3px rgba(15,61,46,.15)}
+.boxes.bad input{border-color:#B3122A}
+.boxes.shake{animation:shake .4s}
+.merr{min-height:20px;margin:10px 0 0;font-size:14px;font-weight:500;color:#B3122A}
+.mact{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.mact .btn.ghost{color:#5A5348}
+.mact .btn.ghost:hover{color:#0F3D2E}
+.btn .dots::after{content:'';animation:dots 1.2s steps(4) infinite}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+@media (min-width:700px){.scrim{align-items:center;padding:24px}.modal{border-radius:28px;padding:30px}}
+</style>
+<section id="register" class="screen" hidden aria-labelledby="regTitle">
+  <div class="rtop">
+    <button class="back" id="regBack" type="button" aria-label="Back to the countdown">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <p class="tag" id="regTag">Secret Santa 2026</p>
+  </div>
+  <div class="rcard">
+    <form class="rform" id="regForm" novalidate>
+      <div class="rhead">
+        <h2 id="regTitle">Tell Santa about you</h2>
+        <p>Your wishlist only goes to the person who draws your name.</p>
+      </div>
+      <div class="field f-name">
+        <label for="fName">Your name</label>
+        <input class="inp" id="fName" name="name" type="text" maxlength="40" autocomplete="off" placeholder="What your friends call you">
+        <p class="err" id="eName" hidden></p>
+      </div>
+      <div class="field f-wish">
+        <label for="fWish">Wishlist</label>
+        <textarea class="inp" id="fWish" name="wishlist" maxlength="1000" rows="5" placeholder="Gift ideas, sizes, favourite colours, or things you'd rather not get"></textarea>
+        <p class="help">Tip: list 3–5 ideas at different prices. You can edit this until registration closes.</p>
+      </div>
+      <div class="field f-pin">
+        <label for="fPin">4-digit PIN</label>
+        <div class="pinrow">
+          <input class="inp" id="fPin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••" aria-describedby="hPin">
+          <button class="eye" id="peekPin" type="button" aria-label="Show PIN" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <p class="help" id="hPin">You'll use it to open your card and to see who you drew.</p>
+        <p class="err" id="ePin" hidden></p>
+      </div>
+      <p class="ferr" id="fErr" hidden></p>
+      <button class="btn primary rsubmit" id="regSubmit" type="submit">Join Secret Santa</button>
+    </form>
+  </div>
+</section>
+
+<div class="scrim" id="pinModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <h3 id="pmTitle">Your secret PIN</h3>
+    <ul class="points">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span id="pmEdit">You'll need it to view or edit your card until registration closes.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>You'll need it again to see who you drew, so nobody can peek on your phone.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="pmForgot">Forgot it? Message Jade to reset it.</span></li>
+    </ul>
+    <span class="plabel" id="pmLabel">Type your PIN again to confirm</span>
+    <div class="boxes" id="pmBoxes" role="group" aria-labelledby="pmLabel">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 1">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 2">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 3">
+      <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 4">
+    </div>
+    <p class="merr" id="pmErr" role="alert"></p>
+    <div class="mact">
+      <button class="btn primary" id="pmConfirm" type="button" disabled>Confirm &amp; join</button>
+      <button class="btn ghost" id="pmChange" type="button">Change PIN</button>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Saved: "You're in" + personal link */
+#saved{overflow-y:auto;justify-content:safe center;padding:max(72px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+.swrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:22px;text-align:left}
+.sintro{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.badge{position:relative;width:84px;height:84px}
+.badge .disc{width:84px;height:84px;border-radius:50%;background:var(--gold);display:grid;place-items:center;animation:boing .6s cubic-bezier(.3,1.4,.5,1) both}
+.badge svg{width:44px;height:44px}
+.sconf{position:absolute;left:50%;top:50%;width:8px;height:12px;margin:-6px 0 0 -4px;border-radius:2px;animation:burst 1s .25s ease-out both}
+#saved h2{margin:0;font:800 clamp(32px,9vw,44px)/1.06 'Bricolage Grotesque',sans-serif;text-wrap:balance;overflow-wrap:anywhere}
+.linkbox{border-radius:12px;background:var(--bg);padding:14px;font-size:15px;line-height:1.4;color:#fff;overflow-wrap:anywhere;user-select:all}
+.cardlabel{margin:0;font-size:14px;font-weight:700;color:var(--gold)}
+.btn.outline{min-height:52px;background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.btn.outline:hover{box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.btn svg{width:20px;height:20px;vertical-align:-4px;margin-right:8px}
+.status{min-height:20px;margin:0;font-size:14px;color:var(--gold)}
+.tip,.remind{margin:0;font-size:15px;color:var(--soft)}
+.sample{margin:0;font-size:13px;color:#B9D3C8}
+#saved .btn.ghost{color:var(--soft)}
+#saved.enter .swrap>*{animation:up .5s both}
+#saved.enter .swrap>:nth-child(2){animation-delay:.15s}
+#saved.enter .swrap>:nth-child(n+3){animation-delay:.3s}
+@keyframes boing{0%{transform:scale(0) rotate(-20deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:none}}
+@media (min-width:900px){
+  .swrap{max-width:1000px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px;row-gap:18px;align-items:center;
+    grid-template-areas:"intro card" "remind card" "view card"}
+  .sintro{grid-area:intro}.swrap>.card{grid-area:card}.remind{grid-area:remind}#viewCard{grid-area:view}
+}
+</style>
+<section id="saved" class="screen" hidden aria-labelledby="savedTitle">
+  <div class="swrap">
+    <div class="sintro">
+      <div class="badge" aria-hidden="true">
+        <div id="sconf"></div>
+        <div class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="#0F3D2E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      </div>
+      <h2 id="savedTitle">You're in!</h2>
+      <p class="lede">Save your link so you can come back to view your card and draw your giftee.</p>
+    </div>
+    <div class="card">
+      <p class="cardlabel">Your link</p>
+      <div class="linkbox" id="myLink"></div>
+      <p class="sample" id="sampleNote" hidden>Sample link for the preview. It becomes your real link once the app is hosted.</p>
+      <button class="btn primary" id="copyLink" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copy link</span></button>
+      <button class="btn outline" id="shareLink" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Share to myself</span></button>
+      <p class="status" id="linkStatus" role="status"></p>
+      <p class="tip">Tip: bookmark this page or add it to your Home Screen.</p>
+    </div>
+    <p class="remind" id="remindText">The draw opens after registration closes. Come back then to pick your giftee.</p>
+    <button class="btn ghost" id="viewCard" type="button">View my card</button>
+  </div>
+</section>
+
+<style>
+/* Returning visitors: Welcome back + Find my card */
+.linkbtn{min-height:44px;padding:0 8px;border:0;background:none;color:var(--soft);font-size:15px;cursor:pointer;align-self:center}
+.linkbtn u{color:var(--gold);text-underline-offset:3px}
+.linkbtn:hover u{color:#fff}
+.joinnote{margin:0 0 4px;padding:12px 14px;border-radius:12px;background:rgba(242,193,78,.14);color:#FBE7B0;font-size:14px}
+#back{overflow-y:auto;justify-content:safe center;padding:max(72px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+.bwrap{width:100%;max-width:420px;display:flex;flex-direction:column;gap:20px;text-align:left}
+#back h2{margin:0;font:800 clamp(32px,9vw,44px)/1.06 'Bricolage Grotesque',sans-serif;text-wrap:balance;overflow-wrap:anywhere}
+.boxes.dark input{background:var(--bg);border-color:rgba(255,255,255,.28);color:#fff}
+.boxes.dark input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.25)}
+.boxes.dark.bad input{border-color:#FF8A97}
+.boxes input:disabled{opacity:.45}
+.perr{min-height:20px;margin:0;font-size:14px;font-weight:500}
+.dark-err{color:#FFB3BC}
+.light-err{color:#B3122A}
+.timeleft{margin:0;font-size:14px;color:var(--gold)}
+#back .btn.ghost{color:var(--soft)}
+#back.enter .bwrap>*{animation:up .5s both}
+#back.enter .bwrap>:nth-child(n+3){animation-delay:.15s}
+@media (min-width:900px){
+  .bwrap{max-width:960px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px;row-gap:16px;align-items:center;
+    grid-template-rows:1fr auto auto auto auto auto 1fr;
+    grid-template-areas:". card" "tag card" "title card" "lede card" "cd card" "notme card" ". card"}
+  #bCd{grid-area:cd}
+  #backTag{grid-area:tag}#backTitle{grid-area:title}.bwrap>.lede{grid-area:lede}.bwrap>.card{grid-area:card}#notMe{grid-area:notme;justify-self:start;width:auto;padding:0 4px}
+}
+/* "Waiting for Jade to open the draw" with pulsing dots */
+.waitmsg{margin:0;font-size:16px;font-weight:700;color:var(--gold)}
+.pdots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+.pdots i{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pdot 1.2s ease-in-out infinite}
+.pdots i:nth-child(2){animation-delay:.2s}.pdots i:nth-child(3){animation-delay:.4s}
+.waitsub{margin:4px 0 0;font-size:14px;font-weight:400;color:var(--soft)}
+@keyframes pdot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+/* Compact countdown (Welcome back, Your card) */
+.mcd{display:flex;flex-direction:column;gap:8px}
+.mcdlabel{margin:0;font-size:14px;font-weight:500;color:var(--gold)}
+.mcdunits{display:flex;gap:8px}
+.mu{min-width:58px;border-radius:12px;background:rgba(10,42,32,.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);padding:6px 10px 5px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.mnum{display:block;font:800 24px/1.1 'Bricolage Grotesque',sans-serif;font-variant-numeric:tabular-nums}
+.mlab{font-size:11px;color:#B9D3C8}
+.mcd.closed .mcdunits{display:none}
+.mcd.closed .mcdlabel{font-size:15px;color:var(--soft)}
+#find .rcard{flex:1 0 auto}
+.fform{display:flex;flex-direction:column;gap:18px;margin:0}
+@media (min-width:700px){#find .rcard{flex:none;max-width:480px}#find .rtop{max-width:480px}}
+</style>
+<section id="back" class="screen" hidden aria-labelledby="backTitle">
+  <div class="bwrap">
+    <p class="tag" id="backTag">Secret Santa 2026</p>
+    <h2 id="backTitle">Welcome back!</h2>
+    <p class="lede" id="backLede">Enter your PIN to open your card.</p>
+    <div class="mcd" id="bCd">
+      <p class="waitmsg" id="bCdWait" hidden></p>
+      <p class="mcdlabel" id="bCdLabel">Registration closes in</p>
+      <div class="mcdunits" id="bCdUnits" role="timer" aria-live="off">
+        <div class="mu"><span class="mnum" data-u="d">00</span><span class="mlab">days</span></div>
+        <div class="mu"><span class="mnum" data-u="h">00</span><span class="mlab">hrs</span></div>
+        <div class="mu"><span class="mnum" data-u="m">00</span><span class="mlab">min</span></div>
+        <div class="mu"><span class="mnum" data-u="s">00</span><span class="mlab">sec</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <span class="plabel" id="bLabel" style="color:#fff">Your PIN</span>
+      <div class="boxes dark" id="bBoxes" role="group" aria-labelledby="bLabel">
+        <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 1">
+        <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 2">
+        <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 3">
+        <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 4">
+      </div>
+      <p class="perr dark-err" id="bErr" role="alert"></p>
+      <button class="btn primary" id="bOpen" type="button" disabled>Open my card</button>
+    </div>
+    <button class="btn ghost" id="notMe" type="button">Not you?</button>
+  </div>
+</section>
+
+<section id="find" class="screen" hidden aria-labelledby="findTitle" style="justify-content:flex-start;padding:0;overflow-y:auto">
+  <div class="rtop">
+    <button class="back" id="findBack" type="button" aria-label="Back to the countdown">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <p class="tag" id="findTag">Secret Santa 2026</p>
+  </div>
+  <div class="rcard">
+    <form class="fform" id="findForm" novalidate>
+      <div class="rhead">
+        <h2 id="findTitle">Open your card</h2>
+        <p>Enter the name you registered with and your PIN.</p>
+      </div>
+      <div class="field">
+        <label for="findName">Your name</label>
+        <input class="inp" id="findName" type="text" maxlength="40" autocomplete="off" placeholder="The name you registered with">
+      </div>
+      <div class="field">
+        <span class="plabel" id="fLabel">Your PIN</span>
+        <div class="boxes" id="fBoxes" role="group" aria-labelledby="fLabel">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 1">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 2">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 3">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="PIN digit 4">
+        </div>
+      </div>
+      <p class="perr light-err" id="findErr" role="alert"></p>
+      <button class="btn primary" id="fOpen" type="submit">Open my card</button>
+      <p class="help" id="fForgot">Forgot your PIN? Message Jade to reset it.</p>
+    </form>
+  </div>
+</section>
+
+<style>
+/* Card: the person's own gift tag */
+#cardScr{overflow-y:auto;justify-content:safe center;padding:max(72px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
+.cwrap{width:100%;max-width:460px;display:flex;flex-direction:column;gap:20px;text-align:left}
+.chead{display:flex;flex-direction:column;gap:8px}
+#cardScr h2{margin:0;font:800 clamp(32px,9vw,44px)/1.06 'Bricolage Grotesque',sans-serif}
+.gtag{position:relative;margin-top:18px;background:#FBF7EF;color:#1B1B1B;border-radius:18px 18px 22px 22px;padding:40px 22px 22px;box-shadow:inset 0 0 0 5px #D7263D,inset 0 0 0 9px #FBF7EF,inset 0 0 0 11px #F2C14E,0 16px 34px rgba(0,0,0,.3);transform-origin:50% -18px}
+#cardScr.enter .gtag{animation:swing 1.1s cubic-bezier(.3,1.2,.5,1) both}
+.hole{position:absolute;left:50%;top:14px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px #F2C14E}
+.string{position:absolute;left:50%;top:-26px;width:3px;height:46px;margin-left:-1.5px;background:#F2C14E;border-radius:2px}
+.tofrom{margin:0;font-size:14px;color:#6B6356}
+.from{margin:2px 0 16px;font:800 clamp(26px,7vw,32px)/1.1 'Bricolage Grotesque',sans-serif;color:#0F3D2E;overflow-wrap:anywhere}
+.wlabel{margin:0 0 6px;padding-top:14px;border-top:2px dashed #E2D8C3;font-size:13px;font-weight:700;color:#9E1B2C}
+.wtext{margin:0;font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow-y:auto}
+.wempty{margin:0;font-size:15px;color:#6B6356}
+.tagbtns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.tagbtns .btn{flex:1 1 140px;min-height:48px;font-size:16px}
+.btn.soft{background:#0F3D2E;color:#fff;box-shadow:0 4px 0 #082A1F}
+.btn.soft:active{transform:translateY(3px);box-shadow:0 1px 0 #082A1F}
+.btn.plain{min-height:48px;background:none;color:#5A5348;box-shadow:inset 0 0 0 2px #D9D2C3}
+.saved{min-height:20px;margin:10px 0 0;font-size:14px;font-weight:500;color:#1E7A4C}
+.saved.bad{color:#B3122A}
+.cnote{margin:0;font-size:15px;color:var(--soft)}
+.cside{display:flex;flex-direction:column;gap:14px}
+.mini .linkbox{font-size:14px;padding:12px}
+.mini .btn{min-height:48px;font-size:16px}
+#lockBtn{color:var(--soft)}
+#lockBtn svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+@keyframes swing{0%{transform:rotate(-7deg) translateY(-30px);opacity:0}45%{transform:rotate(4deg);opacity:1}70%{transform:rotate(-2deg)}100%{transform:none}}
+@media (min-width:900px){
+  .cwrap{max-width:1000px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px;row-gap:20px;align-items:center;
+    grid-template-rows:1fr auto auto 1fr;grid-template-areas:". tag" "head tag" "side tag" ". tag"}
+  .chead{grid-area:head}.gtag{grid-area:tag}.cside{grid-area:side}
+  .wtext{max-height:34vh}
+}
+/* "Who's in" guest-list card (Your card, and the reveal after the animation) */
+.who{background:#FBF7EF;color:#1B1B1B;border-radius:14px;padding:16px 16px 14px;box-shadow:inset 0 0 0 3px #D7263D,inset 0 0 0 5px #FBF7EF,inset 0 0 0 6px #F2C14E;text-align:left}
+.who h3{margin:0 0 10px;font:700 16px 'DM Sans',sans-serif;color:#0F3D2E}
+.who h3 span{font-weight:400;color:#6B6356}
+/* Names fill top to bottom, then the next column (rows set by script); capped at ~8 lines, scrolls inside */
+.glist{list-style:none;margin:0;padding:10px 2px 0 0;border-top:1.5px dashed #E2D8C3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;column-gap:16px;font-size:14px;line-height:1.75;max-height:208px;overflow-y:auto;overscroll-behavior:contain}
+.glist:focus-visible{outline:3px solid #F2C14E;outline-offset:2px;border-radius:4px}
+.glist.fade{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+.glist li{overflow-wrap:anywhere}
+.glist li::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#D7263D;margin-right:8px;vertical-align:2px}
+.glist li.me{font-weight:700;color:#0F3D2E}
+.glist li.me::before{display:none}
+.glist li.me svg{width:13px;height:13px;margin-right:6px;vertical-align:-1px}
+.glist li.sample{color:#6B6356;font-style:italic}
+@media (min-width:900px){.glist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#dWho{animation:up .5s .25s both}
+/* Small confirm dialog */
+.confirm{max-width:380px}
+.confirm p{margin:0 0 18px;color:#3B352D}
+</style>
+<section id="offline" class="screen" hidden aria-labelledby="offTitle">
+  <div class="bwrap" style="max-width:420px;display:flex">
+    <p class="tag">Secret Santa 2026</p>
+    <h2 id="offTitle" style="margin:0;font:800 clamp(32px,9vw,44px)/1.06 'Bricolage Grotesque',sans-serif">Couldn't connect</h2>
+    <p class="lede">Check your internet connection and try again.</p>
+    <button class="btn primary" id="retryBtn" type="button">Try again</button>
+  </div>
+</section>
+
+<section id="cardScr" class="screen" hidden aria-labelledby="cardTitle">
+  <div class="cwrap">
+    <div class="chead">
+      <p class="tag" id="cardTag">Secret Santa 2026</p>
+      <h2 id="cardTitle">Your card</h2>
+<div class="mcd" id="cCd">
+      <p class="waitmsg" id="cCdWait" hidden></p>
+      <p class="mcdlabel" id="cCdLabel">Time left to edit your wishlist</p>
+      <div class="mcdunits" id="cCdUnits" role="timer" aria-live="off">
+        <div class="mu"><span class="mnum" data-u="d">00</span><span class="mlab">days</span></div>
+        <div class="mu"><span class="mnum" data-u="h">00</span><span class="mlab">hrs</span></div>
+        <div class="mu"><span class="mnum" data-u="m">00</span><span class="mlab">min</span></div>
+        <div class="mu"><span class="mnum" data-u="s">00</span><span class="mlab">sec</span></div>
+      </div>
+    </div>
+    </div>
+    <article class="gtag" aria-label="Your gift tag">
+      <span class="string" aria-hidden="true"></span>
+      <span class="hole" aria-hidden="true"></span>
+      <p class="tofrom">To: your Secret Santa</p>
+      <p class="from" id="cFrom">From: —</p>
+      <p class="wlabel" id="wLabel">Wishlist</p>
+      <p class="wtext" id="cWish"></p>
+      <p class="wempty" id="cEmpty" hidden>Your wishlist is empty. Add a few ideas to help your Secret Santa.</p>
+      <textarea class="inp" id="cEdit" rows="6" maxlength="1000" aria-labelledby="wLabel" placeholder="Gift ideas, sizes, favourite colours, or things you'd rather not get" hidden></textarea>
+      <div class="tagbtns" id="viewBtns">
+        <button class="btn soft" id="editBtn" type="button">Edit wishlist</button>
+      </div>
+      <div class="tagbtns" id="editBtns" hidden>
+        <button class="btn primary" id="saveBtn" type="button">Save</button>
+        <button class="btn plain" id="cancelBtn" type="button">Cancel</button>
+      </div>
+      <p class="saved" id="cSaved" role="status"></p>
+    </article>
+    <div class="cside">
+      <div class="card mini">
+        <p class="cardlabel">Your link</p>
+        <div class="linkbox" id="cLink"></div>
+        <button class="btn outline" id="cCopy" type="button"><span>Copy link</span></button>
+      </div>
+      <section class="who" id="cWho" aria-labelledby="cWhoTitle">
+        <h3 id="cWhoTitle">Who's in <span id="cWhoN"></span></h3>
+        <ul class="glist" id="cWhoList" tabindex="0" aria-label="Registered participants"></ul>
+      </section>
+      <button class="btn ghost" id="lockBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock my card</button>
+    </div>
+  </div>
+</section>
+
+<style>
+/* Draw: Santa's satchel spits out your giftee's card */
+#drawScr{overflow-y:auto;justify-content:safe center;padding:max(72px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
+.dwrap{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+#drawScr h2{margin:0;font:800 clamp(30px,8.5vw,42px)/1.08 'Bricolage Grotesque',sans-serif;text-wrap:balance}
+.stage2{position:relative;width:min(72vw,280px);aspect-ratio:1/1.3;display:grid;place-items:end center}
+.sackglow{position:absolute;left:50%;bottom:4%;width:90%;height:40%;margin-left:-45%;border-radius:50%;background:radial-gradient(closest-side,rgba(242,193,78,.35),rgba(242,193,78,0));animation:breathe 2.6s ease-in-out infinite}
+.sackbtn{position:relative;z-index:1;width:92%;padding:0;border:0;background:none;cursor:pointer;border-radius:30px}
+.sackbtn svg{display:block;width:100%;height:auto;overflow:visible}
+.sack{transform-box:fill-box;transform-origin:50% 100%;animation:sackwob 2.4s ease-in-out infinite}
+.busy .sack{animation:sackshake .22s linear infinite}
+.popped .sack{animation:sackpop .5s cubic-bezier(.3,1.4,.5,1) both}
+.flycard{position:absolute;left:50%;top:14%;z-index:2;width:92px;height:128px;margin-left:-46px;opacity:0;pointer-events:none;perspective:700px}
+.fcin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.2,.5,1)}
+.flipped .fcin{transform:rotateY(180deg)}
+.fface{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.fback{background:#D7263D;box-shadow:inset 0 0 0 4px #F2C14E,0 10px 24px rgba(0,0,0,.4);display:grid;place-items:center}
+.fback svg{width:34px;height:34px}
+.ffront{transform:rotateY(180deg);background:#FBF7EF;box-shadow:inset 0 0 0 4px #D7263D,inset 0 0 0 6px #FBF7EF,inset 0 0 0 7px #F2C14E,0 10px 24px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px;text-align:center}
+.fto{font-size:11px;color:#6B6356}
+.fname{font:800 15px/1.1 'Bricolage Grotesque',sans-serif;color:#9E1B2C;overflow-wrap:anywhere}
+/* The card growing into the full tag (fixed overlay, moved with the Web Animations API) */
+.morph{position:fixed;z-index:40;margin:0;pointer-events:none;background:#FBF7EF;border-radius:12px;box-shadow:inset 0 0 0 5px #D7263D,inset 0 0 0 9px #FBF7EF,inset 0 0 0 11px #F2C14E,0 16px 34px rgba(0,0,0,.35);overflow:hidden}
+.morph .mc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px;text-align:center}
+#sackPart{transition:opacity .3s ease}
+#sackPart.fading{opacity:0}
+.reveal.pre .rleft{opacity:0}
+.reveal .rleft{transition:opacity .5s ease}
+.reveal.pre .gtag{visibility:hidden}
+.gtag.settle .tofrom,.gtag.settle .giftee,.gtag.settle .wlabel,.gtag.settle .wtext,.gtag.settle .wempty{animation:up .45s both}
+.gtag.settle .wlabel{animation-delay:.08s}
+.gtag.settle .wtext,.gtag.settle .wempty{animation-delay:.14s}
+.gtag.settle #gFrom{animation-delay:.2s}
+.gtag.settle .string{transform-origin:50% 0;animation:strdrop .4s ease-out both}
+@keyframes strdrop{from{transform:scaleY(0)}to{transform:none}}
+.popped .flycard{animation:cardfly 1s cubic-bezier(.25,.8,.4,1) both}
+.dhint{margin:0;font-size:15px;color:var(--soft)}
+.reveal{width:100%;display:flex;flex-direction:column;gap:16px;text-align:left}
+.reveal .gtag{margin-top:22px}
+#drawScr .gtag.flip{animation:flipin .7s cubic-bezier(.3,1.2,.5,1) both}
+.giftee{margin:2px 0 16px;font:800 clamp(30px,8.5vw,40px)/1.05 'Bricolage Grotesque',sans-serif;color:#9E1B2C;overflow-wrap:anywhere}
+.secret{margin:0;font-size:15px;color:var(--soft)}
+#drawLock{color:var(--soft);align-self:center}
+#drawLock svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.derr{min-height:20px;margin:0;font-size:14px;font-weight:500;color:#FFB3BC}
+@keyframes sackwob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.02,.98)}}
+@keyframes sackshake{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-4px)}}
+@keyframes sackpop{0%{transform:scale(1)}30%{transform:scale(1.15,.8)}60%{transform:scale(.92,1.12) translateY(-10px)}100%{transform:none}}
+@keyframes cardfly{0%{opacity:1;transform:translateY(40px) scale(.3) rotate(0)}55%{opacity:1;transform:translateY(-170px) scale(1) rotate(560deg)}100%{opacity:1;transform:translateY(-120px) scale(1.15) rotate(720deg)}}
+@keyframes flipin{0%{transform:perspective(800px) rotateY(90deg) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+@media (min-width:900px){
+  .dwrap.revealed{max-width:1000px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px;align-items:center;text-align:left}
+  .dwrap.revealed .reveal{display:contents}
+  .dwrap.revealed .rleft{grid-column:1;display:flex;flex-direction:column;gap:14px}
+  .dwrap.revealed .gtag{grid-column:2;grid-row:1 / span 3}
+}
+</style>
+<section id="drawScr" class="screen" hidden aria-labelledby="drawTitle">
+  <div class="dwrap" id="dwrap">
+    <p class="tag" id="drawTag">Secret Santa 2026</p>
+    <div id="sackPart" style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%">
+      <h2 id="drawTitle">Tap the sack to draw your giftee</h2>
+      <div class="stage2" id="stage2">
+        <div class="sackglow" aria-hidden="true"></div>
+        <div class="flycard" id="flyCard" aria-hidden="true">
+          <div class="fcin">
+            <div class="fface fback"><svg viewBox="0 0 24 24" fill="#F2C14E"><path d="M12 2l2.6 6.6L21 9.3l-5 4.4 1.5 6.8L12 17l-5.5 3.5L8 13.7 3 9.3l6.4-.7z"/></svg></div>
+            <div class="fface ffront"><span class="fto">To</span><span class="fname" id="flyName"></span></div>
+          </div>
+        </div>
+        <button class="sackbtn" id="sackBtn" type="button" aria-label="Tap the sack to draw your giftee">
+          <svg viewBox="0 0 200 262" aria-hidden="true">
+            <defs>
+              <linearGradient id="bagShade" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#C11019"/>
+                <stop offset=".12" stop-color="#E1222A"/>
+                <stop offset=".45" stop-color="#EC2C33"/>
+                <stop offset=".85" stop-color="#E0212A"/>
+                <stop offset="1" stop-color="#B80F18"/>
+              </linearGradient>
+              <linearGradient id="bagTop" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#B3111A"/>
+                <stop offset=".45" stop-color="#F23B41"/>
+                <stop offset="1" stop-color="#A80F17"/>
+              </linearGradient>
+              <linearGradient id="bagFloor" x1="0" x2="0" y1="0" y2="1">
+                <stop offset=".75" stop-color="#000" stop-opacity="0"/>
+                <stop offset="1" stop-color="#000" stop-opacity=".22"/>
+              </linearGradient>
+            </defs>
+            <g class="sack">
+              <ellipse cx="100" cy="253" rx="62" ry="6" fill="#000" opacity=".22"/>
+              <!-- body -->
+              <path d="M62 84 C44 94 37 112 37 132 L37 232 Q37 250 57 250 L143 250 Q163 250 163 232 L163 132 C163 112 156 94 138 84 Z" fill="url(#bagShade)"/>
+              <path d="M62 84 C44 94 37 112 37 132 L37 232 Q37 250 57 250 L143 250 Q163 250 163 232 L163 132 C163 112 156 94 138 84 Z" fill="url(#bagFloor)"/>
+              <!-- creases fanning out from the gathered neck -->
+              <path d="M72 88 Q62 108 64 132 M88 90 Q84 112 86 140 M112 90 Q117 112 114 138 M128 88 Q139 108 136 130" fill="none" stroke="#9E0C14" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+              <path d="M80 92 Q74 112 76 134 M120 92 Q127 112 124 132" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3" stroke-linecap="round"/>
+              <path d="M56 136 Q53 182 56 226" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="10" stroke-linecap="round"/>
+              <!-- gathered, ruffled top -->
+              <path d="M60 83 C46 76 42 62 50 54 Q58 47 66 53 Q73 44 83 50 Q92 42 101 49 Q110 42 119 50 Q128 44 135 53 Q143 47 150 54 C158 62 154 76 140 83 Z" fill="url(#bagTop)"/>
+              <path d="M64 81 Q58 70 60 58 M78 82 Q74 68 78 54 M92 82 Q90 66 94 52 M108 82 Q110 66 108 52 M122 82 Q127 68 124 54 M136 81 Q143 70 142 58" fill="none" stroke="#9E0C14" stroke-opacity=".45" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M71 81 Q66 68 70 55 M100 82 Q100 66 101 50 M130 81 Q135 69 131 55" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2.2" stroke-linecap="round"/>
+              <!-- drawstring around the neck -->
+              <path d="M57 81 Q100 92 143 81" fill="none" stroke="#B10E17" stroke-width="7" stroke-linecap="round"/>
+              <path d="M60 80 Q100 89 140 80" fill="none" stroke="#FF6B70" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- cord ends hanging down both sides -->
+              <path d="M59 84 C40 94 28 124 27 172" fill="none" stroke="#C3111B" stroke-width="3.6" stroke-linecap="round"/>
+              <circle cx="27" cy="175" r="4.4" fill="#C3111B"/>
+              <path d="M25 178 L23 191 M28 178 L29 192" stroke="#C3111B" stroke-width="2" stroke-linecap="round"/>
+              <path d="M141 84 C161 96 172 136 173 196" fill="none" stroke="#C3111B" stroke-width="3.6" stroke-linecap="round"/>
+              <circle cx="173" cy="199" r="4.4" fill="#C3111B"/>
+              <path d="M171 202 L170 215 M174 202 L176 216" stroke="#C3111B" stroke-width="2" stroke-linecap="round"/>
+              <!-- kraft paper tag with a gift icon -->
+              <path d="M141 84 L162 104" stroke="#8A6A45" stroke-width="1.6"/>
+              <g transform="rotate(-14 170 128)">
+                <path d="M156 104 L178 104 L186 113 L186 156 L148 156 L148 113 Z" fill="#C9A47A"/>
+                <path d="M156 104 L178 104 L186 113 L186 156 L148 156 L148 113 Z" fill="none" stroke="#A9845A" stroke-width="1.2"/>
+                <circle cx="167" cy="112" r="2.6" fill="#7A5A3A"/>
+                <rect x="157" y="129" width="20" height="18" rx="1.5" fill="#8E1B1F"/>
+                <rect x="155" y="124" width="24" height="6" rx="1.5" fill="#8E1B1F"/>
+                <rect x="165.5" y="124" width="3" height="23" fill="#C9A47A"/>
+                <path d="M167 124 C162 116 156 118 158 122 C159 124 163 124 167 124 C171 116 178 118 176 122 C175 124 171 124 167 124 Z" fill="#8E1B1F"/>
+              </g>
+            </g>
+          </svg>
+        </button>
+      </div>
+      <p class="dhint" id="dHint">Your giftee is waiting inside.</p>
+      <p class="derr" id="dErr" role="alert"></p>
+    </div>
+    <div class="reveal" id="revealPart" hidden>
+      <div class="rleft">
+        <h2 id="revealTitle">You're Secret Santa for…</h2>
+        <p class="secret">Keep it secret! Only you can see this.</p>
+      </div>
+      <article class="gtag" id="revealTag" aria-labelledby="gName">
+        <span class="string" aria-hidden="true"></span>
+        <span class="hole" aria-hidden="true"></span>
+        <p class="tofrom">To</p>
+        <p class="giftee" id="gName"></p>
+        <p class="wlabel">Their wishlist</p>
+        <p class="wtext" id="gWish"></p>
+        <p class="wempty" id="gEmpty" hidden>They haven't added a wishlist. Surprise them!</p>
+        <p class="tofrom" id="gFrom" style="margin-top:14px"></p>
+      </article>
+      <div class="rleft">
+        <section class="who" id="dWho" aria-labelledby="dWhoTitle">
+        <h3 id="dWhoTitle">Who's in <span id="dWhoN"></span></h3>
+        <ul class="glist" id="dWhoList" tabindex="0" aria-label="Registered participants"></ul>
+      </section>
+        <button class="btn ghost" id="drawLock" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="scrim" id="discardModal" hidden>
+  <div class="modal confirm" role="alertdialog" aria-modal="true" aria-labelledby="dTitle" aria-describedby="dText">
+    <h3 id="dTitle">Discard your changes?</h3>
+    <p id="dText">Your wishlist edits haven't been saved yet.</p>
+    <div class="mact">
+      <button class="btn primary" id="dKeep" type="button">Keep editing</button>
+      <button class="btn ghost" id="dDiscard" type="button">Discard</button>
+    </div>
+  </div>
+</div>
+
+<button id="music" type="button" aria-pressed="false" aria-label="Background music" hidden></button>
+<!-- Music: "Christmas Jingle Bells" by Tunetank, Pixabay Music (Pixabay Content License), file jingle-bells.mp3 -->
+
+
+<script>
+{
+  /* ---- Edit the message here ---- */
+  const CONFIG = {
+    line1: 'Welcome',
+    line2: 'to the online',
+    title: 'Secret Santa',
+    year: '2026',
+    durationMs: 4800,  // Santa's flight; "Tap anywhere to continue" appears 0.4 s after
+    // Sample settings for the preview. Once the Sheet is connected these come from its Settings tab.
+    closesAt: '2026-12-15T12:00:00+08:00', // registration deadline: Dec 15, 2026, 12:00 PM Philippine time
+    organizer: 'Jade',                      // shown in "Forgot it? Message Jade to reset it."
+    assigned: false,                        // true once you've run "Assign giftees" in the Sheet (only allowed after the deadline)
+    apiUrl: 'https://script.google.com/macros/s/AKfycbzm0XMCBfjj-DFkHN3dmg_ZsxKZa1Klv5_rgFUVRqlr3K-sG-Yr2PvtBdTmvvnqQ8B4/exec', // Apps Script web app URL; empty = simulated backend (preview)
+    siteUrl: 'https://jmadriano2.github.io/secret-santa/',                       // the hosted app's address, e.g. https://<you>.github.io/secret-santa/ ; empty = sample link
+
+    music: true        // start Jingle Bells on the first tap (the mute button turns it off)
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const welcome = $('welcome');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timer = null;
+  let ready = false;
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  /* ---- Corner decorations ---- */
+  function buildLights() {
+    const colors = ['#FF4D5E', '#F2C14E', '#7BC47F', '#6EC1FF', '#FFF4D6'];
+    const wires = [
+      { p: [[0, 150], [88, 98], [150, 0]], n: 9 },
+      { p: [[0, 62], [42, 46], [62, 0]], n: 4 }
+    ];
+    for (const svg of document.querySelectorAll('.lights')) {
+      let html = '<defs><filter id="glow' + (svg.closest('.tr') ? 'R' : 'L') + '" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+      const gid = svg.closest('.tr') ? 'glowR' : 'glowL';
+      let k = 0;
+      for (const w of wires) {
+        const [a, c, b] = w.p;
+        html += `<path d="M${a} Q${c} ${b}" fill="none" stroke="#0A2A20" stroke-width="2.2"/>`;
+        for (let i = 0; i < w.n; i++) {
+          const t = (i + 0.6) / (w.n + 0.2);
+          const x = (1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t ** 2 * b[0];
+          const y = (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t ** 2 * b[1];
+          const col = colors[k % colors.length];
+          const delay = ((k * 0.37) % 1.4).toFixed(2);
+          html += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-2.5" y="-1" width="5" height="5" rx="1" fill="#C9A44A"/><ellipse class="bulb" style="animation-delay:-${delay}s" cx="0" cy="10" rx="4.2" ry="6.5" fill="${col}" filter="url(#${gid})"/></g>`;
+          k++;
+        }
+      }
+      svg.innerHTML = html;
+    }
+  }
+
+  function buildCandles() {
+    const candle = (x, h, body, stripe) => {
+      const top = 92 - h;
+      return `<rect x="${x}" y="${top}" width="18" height="${h}" rx="3" fill="${body}"/>` +
+        (stripe ? `<rect x="${x}" y="${top + 10}" width="18" height="5" fill="${stripe}"/><rect x="${x}" y="${top + 24}" width="18" height="5" fill="${stripe}"/>` : '') +
+        `<path d="M${x + 4} ${top} q2 6 0 10" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/>` +
+        `<line x1="${x + 9}" y1="${top}" x2="${x + 9}" y2="${top - 5}" stroke="#3E1219" stroke-width="1.5"/>` +
+        `<path class="flame" d="M${x + 9} ${top - 22} C${x + 16} ${top - 12} ${x + 15} ${top - 4} ${x + 9} ${top - 4} C${x + 3} ${top - 4} ${x + 2} ${top - 12} ${x + 9} ${top - 22} Z" fill="#F2C14E"/>` +
+        `<ellipse cx="${x + 9}" cy="${top - 8}" rx="2.4" ry="3.5" fill="#FFF4D6"/>`;
+    };
+    const holly = '<ellipse cx="22" cy="96" rx="20" ry="7" fill="#2E7D4F" transform="rotate(-12 22 96)"/>' +
+      '<ellipse cx="66" cy="96" rx="20" ry="7" fill="#2E7D4F" transform="rotate(12 66 96)"/>' +
+      '<circle cx="40" cy="98" r="5" fill="#D7263D"/><circle cx="49" cy="100" r="5" fill="#D7263D"/><circle cx="45" cy="92" r="5" fill="#E8414F"/>';
+    for (const svg of document.querySelectorAll('.candle-svg')) {
+      svg.innerHTML = candle(20, 56, '#F7F1E3', '#D7263D') + candle(50, 40, '#D7263D', null) + holly;
+    }
+  }
+
+  /* ---- Fallback: Jingle Bells synthesized live with Web Audio (used only if the MP3 can't play) ---- */
+  const Synth = (() => {
+    const N = { C3: 48, D3: 50, F3: 53, G3: 55, C4: 60, D4: 62, E4: 64, F4: 65, G4: 67, B3: 59 };
+    const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+    // [note, beats] — the chorus, 16 bars
+    const mel = [
+      ['E4',1],['E4',1],['E4',2], ['E4',1],['E4',1],['E4',2], ['E4',1],['G4',1],['C4',1.5],['D4',.5], ['E4',4],
+      ['F4',1],['F4',1],['F4',1.5],['F4',.5], ['F4',1],['E4',1],['E4',1],['E4',.5],['E4',.5], ['E4',1],['D4',1],['D4',1],['E4',1], ['D4',2],['G4',2],
+      ['E4',1],['E4',1],['E4',2], ['E4',1],['E4',1],['E4',2], ['E4',1],['G4',1],['C4',1.5],['D4',.5], ['E4',4],
+      ['F4',1],['F4',1],['F4',1.5],['F4',.5], ['F4',1],['E4',1],['E4',1],['E4',.5],['E4',.5], ['G4',1],['G4',1],['F4',1],['D4',1], ['C4',4]
+    ];
+    const bass = ['C3','C3','C3','C3','F3','C3','D3','G3','C3','C3','C3','C3','F3','C3','G3','C3'];
+    const BEAT = 60 / 168, LOOP = 64;
+    let ctx = null, master = null, noise = null, playing = false, t0 = 0, cursor = 0, tick = null;
+
+    function tone(f, t, d, type, vol) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.12, d));
+      o.connect(g).connect(master); o.start(t); o.stop(t + d + 0.05);
+    }
+    function bell(t, vol) {
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noise; f.type = 'bandpass'; f.frequency.value = 7500; f.Q.value = 1.2;
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 0.15);
+    }
+    // Schedule one 64-beat loop starting at time `start`.
+    function scheduleLoop(start) {
+      let b = 0;
+      for (const [n, d] of mel) {
+        const t = start + b * BEAT, len = d * BEAT * 0.9;
+        tone(hz(N[n]), t, len, 'triangle', 0.32);
+        tone(hz(N[n] + 12), t, len * 0.6, 'sine', 0.08);
+        b += d;
+      }
+      bass.forEach((n, bar) => {
+        const t = start + bar * 4 * BEAT;
+        tone(hz(N[n]), t, BEAT * 1.6, 'sine', 0.22);
+        tone(hz(N[n] + 7), t + 2 * BEAT, BEAT * 1.6, 'sine', 0.16);
+      });
+      for (let i = 0; i < LOOP; i++) bell(start + i * BEAT, i % 2 ? 0.16 : 0.07);
+    }
+    function pump() {
+      // Keep one loop scheduled ahead of the playhead.
+      while (playing && cursor < ctx.currentTime + LOOP * BEAT * 0.5) {
+        scheduleLoop(cursor);
+        cursor += LOOP * BEAT;
+      }
+    }
+    return {
+      get on() { return playing; },
+      start() {
+        try {
+          if (!ctx) {
+            ctx = new (window.AudioContext || window.webkitAudioContext)();
+            noise = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
+            const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          }
+          ctx.resume();
+          if (playing) return;
+          // A fresh output bus each time, so notes scheduled before a stop never play again.
+          master = ctx.createGain(); master.connect(ctx.destination);
+          master.gain.setValueAtTime(0.0001, ctx.currentTime);
+          master.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + 0.6);
+          playing = true; cursor = ctx.currentTime + 0.1; pump(); tick = setInterval(pump, 1000);
+        } catch (e) { playing = false; }
+      },
+      stop() {
+        if (!ctx || !playing) return;
+        playing = false; clearInterval(tick);
+        const old = master;
+        old.gain.cancelScheduledValues(ctx.currentTime);
+        old.gain.setValueAtTime(old.gain.value, ctx.currentTime);
+        old.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
+        setTimeout(() => { old.disconnect(); if (!playing) ctx.suspend(); }, 450);
+      }
+    };
+  })();
+
+  /* ---- Background music: the MP3, decoded and looped with Web Audio ----
+     The file is fetched and decoded while the gift screen shows; the tap only resumes
+     the (already created) audio context, which browsers allow. If the file isn't ready
+     yet, the synth bridges the gap; if it fails, the synth keeps playing. */
+  const MUSIC_FILE = 'jingle-bells.mp3';
+  const Music = (() => {
+    let ctx = null, buf = null, src = null, gain = null, on = false;
+    let ready = Promise.reject(new Error('no audio'));
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ready = fetch(MUSIC_FILE)
+        .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then((a) => new Promise((res, rej) => ctx.decodeAudioData(a, res, rej)))
+        .then((b) => { buf = b; return b; });
+    } catch (e) { ctx = null; }
+    ready.catch(() => {}); // a failure just means the synth plays instead
+
+    function begin() {
+      src = ctx.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.8, ctx.currentTime + 0.8);
+      src.connect(gain).connect(ctx.destination);
+      src.start();
+    }
+    return {
+      whenReady: ready,
+      get on() { return on; },
+      start() {
+        if (ctx) {
+          // Must run inside the tap: resume the context and play a silent blip (unlocks older iPhones).
+          ctx.resume();
+          try {
+            const s = ctx.createBufferSource();
+            s.buffer = ctx.createBuffer(1, 1, 22050);
+            s.connect(ctx.destination); s.start(0);
+          } catch (e) {}
+        }
+        if (on) return;
+        on = true;
+        if (!ctx) { Synth.start(); return; }
+        if (buf) { begin(); return; }
+        Synth.start();
+        ready.then(() => { if (on && !src) { Synth.stop(); begin(); } }).catch(() => {});
+      },
+      stop() {
+        on = false;
+        Synth.stop();
+        if (src) {
+          const g = gain, s = src, t = ctx.currentTime;
+          g.gain.cancelScheduledValues(t);
+          g.gain.setValueAtTime(g.gain.value, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+          s.stop(t + 0.45);
+          src = null;
+        }
+      }
+    };
+  })();
+
+  const musicBtn = $('music');
+  let musicWanted = CONFIG.music;
+  const ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  function paintMusic() {
+    musicBtn.innerHTML = Music.on ? ICON_ON : ICON_OFF;
+    musicBtn.setAttribute('aria-pressed', String(Music.on));
+    musicBtn.setAttribute('aria-label', Music.on ? 'Turn music off' : 'Turn music on');
+  }
+  musicBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (Music.on) { Music.stop(); musicWanted = false; } else { Music.start(); musicWanted = true; }
+    paintMusic();
+  });
+  // The music starts only from the gift tap (a full click), which browsers accept as permission for sound.
+
+  function buildText() {
+    $('l1').textContent = CONFIG.line1;
+    $('l2').textContent = CONFIG.line2;
+    $('year').textContent = CONFIG.year;
+    const h1 = $('title');
+    h1.textContent = '';
+    h1.setAttribute('aria-label', CONFIG.title);
+    let k = 0;
+    for (const word of CONFIG.title.split(' ')) {
+      const w = document.createElement('span');
+      w.className = 'w';
+      w.setAttribute('aria-hidden', 'true');
+      for (const ch of word) {
+        const s = document.createElement('span');
+        s.className = 'ltr';
+        s.textContent = ch;
+        s.style.animationDelay = (1.5 + k++ * 0.07).toFixed(2) + 's';
+        w.appendChild(s);
+      }
+      h1.appendChild(w);
+    }
+  }
+
+  function buildSnow() {
+    const box = $('snow');
+    box.textContent = '';
+    const n = innerWidth > 700 ? 48 : 26;
+    for (let i = 0; i < n; i++) {
+      const f = document.createElement('span');
+      const s = 2 + Math.random() * 4;
+      f.className = 'flk';
+      Object.assign(f.style, {
+        left: Math.random() * 100 + '%',
+        width: s + 'px', height: s + 'px',
+        opacity: (0.3 + Math.random() * 0.5).toFixed(2),
+        animationDuration: (6 + Math.random() * 6).toFixed(1) + 's',
+        animationDelay: (-Math.random() * 10).toFixed(1) + 's'
+      });
+      f.style.setProperty('--x', (Math.random() * 60 - 30).toFixed(0) + 'px');
+      box.appendChild(f);
+    }
+  }
+
+  function buildConfetti() {
+    const box = $('confetti');
+    box.textContent = '';
+    const colors = ['#F2C14E', '#FFFFFF', '#E8414F', '#7BC47F'];
+    for (let i = 0; i < 22; i++) {
+      const c = document.createElement('span');
+      c.className = 'cf';
+      c.style.background = colors[i % 4];
+      c.style.setProperty('--a', (i * 360 / 22 + Math.random() * 10).toFixed(0) + 'deg');
+      c.style.setProperty('--d', -(120 + Math.random() * 90).toFixed(0) + 'px');
+      box.appendChild(c);
+    }
+  }
+
+  function restartAnimations(root) {
+    // Re-insert the node so every CSS animation inside starts from zero.
+    const clone = root.cloneNode(false);
+    while (root.firstChild) clone.appendChild(root.firstChild);
+    root.replaceWith(clone);
+    return clone;
+  }
+
+  function finish() {
+    if (!ready || welcome.hidden || welcome.classList.contains('leaving')) return;
+    ready = false;
+    welcome.classList.remove('ready');
+    welcome.classList.add('leaving');
+    setTimeout(() => {
+      welcome.classList.remove('leaving');
+      // Later: also route to the Draw once it's open.
+      route();
+    }, reduced ? 0 : 600);
+  }
+
+  /* ---- Keep the welcome text clear of the bottom strip ----
+     If the text needs more height than the space above "Tap anywhere to continue"
+     and Santa's route, scale it down to fit instead of letting it overlap. */
+  function fitStage() {
+    const fit = $('fit');
+    if (!fit || welcome.hidden) return;
+    fit.style.transform = '';
+    const avail = fit.parentElement.clientHeight;
+    const need = fit.offsetHeight + 12; // a little room for the tilted 2026 stamp
+    const s = Math.min(1, avail / need);
+    fit.style.transform = s < 1 ? 'scale(' + s.toFixed(3) + ')' : '';
+  }
+  addEventListener('resize', fitStage);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStage);
+
+  /* ---- Screen switching ---- */
+  function show(screen) {
+    for (const s of document.querySelectorAll('.screen')) s.hidden = s !== screen;
+    screen.classList.remove('enter'); void screen.offsetWidth; screen.classList.add('enter');
+    screen.scrollTop = 0;
+  }
+
+  /* ---- Join screen + countdown ---- */
+  const join = $('join');
+  /* ---- Settings + phase ----
+     open:    before the deadline (the countdown shows)
+     waiting: deadline passed, giftees not assigned yet ("Waiting for Jade to open the draw")
+     draw:    deadline passed and giftees assigned (the satchel) */
+  let closeAt = new Date(CONFIG.closesAt).getTime();
+  let assigned = !!CONFIG.assigned;
+  function phase() {
+    if (Date.now() < closeAt) return 'open';
+    return assigned ? 'draw' : 'waiting';
+  }
+  function fmtClose(opts) {
+    try { return new Date(closeAt).toLocaleString('en-PH', Object.assign({ month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' }, opts || {})); }
+    catch (e) { return ''; }
+  }
+  function waitingNode(el) {
+    // "Waiting for Jade to open the draw" + three pulsing dots
+    el.textContent = 'Waiting for ' + CONFIG.organizer + ' to open the draw';
+    const d = document.createElement('span');
+    d.className = 'pdots'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<i></i><i></i><i></i>';
+    el.appendChild(d);
+  }
+  let cdTimer = null;
+  const cdEls = { d: $('cdD'), h: $('cdH'), m: $('cdM'), s: $('cdS') };
+  $('joinTag').textContent = CONFIG.title + ' ' + CONFIG.year;
+
+  // Odometer: only the digits that change roll; the rest stay still.
+  function setNum(el, v) {
+    const prev = el.dataset.v;
+    if (prev === v) return;
+    el.dataset.v = v;
+    if (prev === undefined || prev.length !== v.length) {
+      // First render (or the number of digits changed): draw without animation.
+      el.innerHTML = [...v].map((d) => `<span class="dg"><span class="strip"><span>${d}</span></span></span>`).join('');
+      return;
+    }
+    const wins = el.querySelectorAll('.dg');
+    [...v].forEach((d, i) => {
+      if (d === prev[i]) return;
+      const win = wins[i];
+      // New digit on top, old digit below; the strip slides down so the new one rolls into view.
+      win.innerHTML = `<span class="strip go"><span>${d}</span><span>${prev[i]}</span></span>`;
+      win.firstChild.addEventListener('animationend', () => {
+        if (el.dataset.v[i] === d) win.innerHTML = `<span class="strip"><span>${d}</span></span>`;
+      }, { once: true });
+    });
+  }
+  /* Compact countdowns on Welcome back and Your card (same rolling digits, smaller) */
+  const MINIS = [
+    { box: 'bCd', wait: 'bCdWait', sub: '', drawText: '' },
+    { box: 'cCd', wait: 'cCdWait', sub: 'Registration has closed, so your wishlist is final.', drawText: 'The draw is open! Your wishlist is final.' }
+  ];
+  // force: the id of a countdown box to update even though its screen isn't visible yet
+  // (used while a screen is being set up, so it's right from the first frame).
+  function tickMinis(force) {
+    const ph = phase();
+    const ms = Math.max(0, closeAt - Date.now());
+    const p = (n) => String(n).padStart(2, '0');
+    const vals = { d: p(Math.floor(ms / 864e5)), h: p(Math.floor(ms / 36e5) % 24), m: p(Math.floor(ms / 6e4) % 60), s: p(Math.floor(ms / 1e3) % 60) };
+    for (const mc of MINIS) {
+      const box = $(mc.box);
+      if (!box || (box.closest('.screen').hidden && mc.box !== force)) continue;
+      const label = box.querySelector('.mcdlabel'), units = box.querySelector('.mcdunits'), wait = $(mc.wait);
+      if (ph === 'open') {
+        box.hidden = false; label.hidden = false; units.hidden = false; wait.hidden = true;
+        for (const el of box.querySelectorAll('.mnum')) setNum(el, vals[el.dataset.u]);
+      } else if (ph === 'waiting') {
+        box.hidden = false; label.hidden = true; units.hidden = true; wait.hidden = false;
+        if (box.dataset.ph !== 'waiting') {
+          waitingNode(wait);
+          if (mc.sub) { const sub = document.createElement('span'); sub.className = 'waitsub'; sub.style.display = 'block'; sub.textContent = mc.sub; wait.appendChild(sub); }
+        }
+      } else {
+        // draw: the countdown area goes away (Your card shows one line)
+        units.hidden = true; wait.hidden = true;
+        box.hidden = !mc.drawText; label.hidden = !mc.drawText;
+        if (mc.drawText) label.textContent = mc.drawText;
+      }
+      box.dataset.ph = ph;
+    }
+  }
+
+  function tickCountdown() {
+    if (phase() !== 'open') return;
+    const ms = Math.max(0, closeAt - Date.now());
+    const p = (n) => String(n).padStart(2, '0');
+    setNum(cdEls.d, p(Math.floor(ms / 864e5)));
+    setNum(cdEls.h, p(Math.floor(ms / 36e5) % 24));
+    setNum(cdEls.m, p(Math.floor(ms / 6e4) % 60));
+    setNum(cdEls.s, p(Math.floor(ms / 1e3) % 60));
+  }
+  const JOIN_TITLE = $('joinTitle').textContent, JOIN_LEDE = $('joinLede').textContent;
+  function renderJoin() {
+    const ph = phase();
+    $('cdDate').textContent = 'Closes ' + fmtClose({ weekday: 'short', year: 'numeric' }) + ' (Philippine time)';
+    if (ph === 'open') {
+      $('joinTitle').textContent = JOIN_TITLE;
+      $('joinLede').textContent = JOIN_LEDE; $('joinLede').hidden = false;
+      $('cdCard').hidden = false; $('cdLabel').hidden = false; $('cdUnits').hidden = false; $('cdDate').hidden = false; $('cdWait').hidden = true;
+      if ($('declined').hidden) $('joinActions').hidden = false;
+      $('closedNote').hidden = true;
+      tickCountdown();
+    } else if (ph === 'waiting') {
+      $('joinTitle').textContent = 'Registration is closed';
+      $('joinLede').hidden = true;
+      $('cdCard').hidden = false; $('cdLabel').hidden = true; $('cdUnits').hidden = true; $('cdDate').hidden = true; $('cdWait').hidden = false;
+      waitingNode($('cdWait'));
+      $('joinActions').hidden = true; $('declined').hidden = true;
+      $('closedNote').hidden = false;
+    } else {
+      $('joinTitle').textContent = 'The draw has started';
+      $('joinLede').hidden = false;
+      $('joinLede').textContent = 'Registration is closed and the draw has started. Only people who signed up can draw. Message ' + CONFIG.organizer + ' if you think this is a mistake.';
+      $('cdCard').hidden = true;
+      $('joinActions').hidden = true; $('declined').hidden = true;
+      $('closedNote').hidden = true;
+    }
+  }
+  function showJoin() {
+    renderJoin();
+    show(join);
+  }
+  $('yesBtn').addEventListener('click', showRegister);
+  $('undoNo').addEventListener('click', showRegister);
+  $('noBtn').addEventListener('click', () => {
+    $('joinActions').hidden = true;
+    $('declined').hidden = false;
+  });
+  /* ---- Backend ----
+     With CONFIG.apiUrl empty (the preview), a simulated backend stands in for the Google Sheet.
+     The real Apps Script will answer the same calls with the same shapes. */
+  const STORE_KEY = 'ss2026.me';
+  const MAX_TRIES = 5, LOCK_MS = 10 * 60 * 1000;
+  const nameKey = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+  async function post(body) {
+    const r = await fetch(CONFIG.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids a CORS preflight with Apps Script
+      body: JSON.stringify(body)
+    });
+    if (!r.ok) throw new Error('network');
+    return r.json();
+  }
+  // Simulated Sheet (preview only): rows kept in this browser.
+  const Fake = {
+    rows() { try { return JSON.parse(localStorage.getItem('ss2026.fakeSheet') || '[]'); } catch (e) { return []; } },
+    save(rows) { try { localStorage.setItem('ss2026.fakeSheet', JSON.stringify(rows)); } catch (e) {} },
+    wait(ms) { return new Promise((res) => setTimeout(res, ms)); }
+  };
+
+  const Api = {
+    // -> { ok: true, closesAt, assigned, organizer }
+    async settings() {
+      if (CONFIG.apiUrl) return post({ action: 'settings' });
+      await Fake.wait(250);
+      // Preview only: add #preview-waiting or #preview-draw to the address to try those phases.
+      const h = location.hash;
+      const past = new Date(Date.now() - 60000).toISOString();
+      if (h === '#preview-waiting') return { ok: true, closesAt: past, assigned: false, organizer: CONFIG.organizer };
+      if (h === '#preview-draw' || h === '#preview-reset') return { ok: true, closesAt: past, assigned: true, organizer: CONFIG.organizer };
+      return { ok: true, closesAt: CONFIG.closesAt, assigned: !!CONFIG.assigned, organizer: CONFIG.organizer };
+    },
+    // -> { ok: true, id } | { ok: false, error: 'name_taken' | 'closed' }
+    async register({ name, wishlist, pin }) {
+      if (CONFIG.apiUrl) return post({ action: 'register', name, wishlist, pin });
+      await Fake.wait(900);
+      if (phase() !== 'open') return { ok: false, error: 'closed' };
+      const rows = Fake.rows();
+      if (rows.some((row) => nameKey(row.name) === nameKey(name))) return { ok: false, error: 'name_taken' };
+      const id = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+      rows.push({ id, name, wishlist, pin, registeredAt: new Date().toString(), failedAttempts: 0, lockedUntil: 0 });
+      Fake.save(rows);
+      return { ok: true, id };
+    },
+    // Who does this id belong to? Name only, never the card. -> { ok: true, name } | { ok: false, error: 'not_found' }
+    async lookup(id) {
+      if (CONFIG.apiUrl) return post({ action: 'lookup', id });
+      await Fake.wait(300);
+      const row = Fake.rows().find((r) => r.id === id);
+      return row ? { ok: true, name: row.name } : { ok: false, error: 'not_found' };
+    },
+    // Open a card by id or by name, with the PIN.
+    // -> { ok: true, card: { id, name, wishlist } }
+    //  | { ok: false, error: 'wrong_pin', triesLeft } | { ok: false, error: 'locked', until } | { ok: false, error: 'no_match' }
+    async open({ id, name, pin }) {
+      if (CONFIG.apiUrl) return post({ action: 'open', id, name, pin });
+      await Fake.wait(700);
+      const rows = Fake.rows();
+      const row = id ? rows.find((r) => r.id === id) : rows.find((r) => nameKey(r.name) === nameKey(name));
+      if (!row) return { ok: false, error: 'no_match' };
+      const now = Date.now();
+      if (row.lockedUntil > now) return { ok: false, error: 'locked', until: row.lockedUntil };
+      if (row.pin === pin) {
+        row.failedAttempts = 0; row.lockedUntil = 0; Fake.save(rows);
+        const card = { id: row.id, name: row.name, wishlist: row.wishlist || '', drawn: !!row.drawnAt };
+        // Already drew: send the giftee along, so the app can go straight to the revealed tag.
+        if (row.drawnAt && phase() === 'draw') card.giftee = fakeGiftee(rows, row);
+        card.participants = fakeParticipants(rows);
+        return { ok: true, card };
+      }
+      row.failedAttempts = (row.failedAttempts || 0) + 1;
+      if (row.failedAttempts >= MAX_TRIES) {
+        row.failedAttempts = 0; row.lockedUntil = now + LOCK_MS; Fake.save(rows);
+        return { ok: false, error: 'locked', until: row.lockedUntil };
+      }
+      Fake.save(rows);
+      return { ok: false, error: 'wrong_pin', triesLeft: MAX_TRIES - row.failedAttempts };
+    }
+  };
+
+  // Names only, alphabetical. Preview only: with fewer than 3 test cards, a few labelled sample names fill in.
+  function fakeParticipants(rows) {
+    const names = rows.map((r) => r.name);
+    if (names.length < 3) names.push('Ana (sample)', 'Ben (sample)', 'Carla (sample)', 'Migs (sample)');
+    return names.sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+  }
+  function fakeGiftee(rows, row) {
+    const g = rows.find((r) => r.id === row.gifteeId);
+    return g
+      ? { name: g.name, wishlist: g.wishlist || '' }
+      : { name: 'Ana (sample)', wishlist: 'Sample wishlist for the preview:\nScented candle\nA good mystery novel\nCozy socks, size M' };
+  }
+
+  // Preview only: #preview-reset clears this browser's "already drawn" marks (and simulated giftees),
+  // so entering your PIN shows the bag again. Does nothing once the real Sheet is connected.
+  function previewReset() {
+    if (CONFIG.apiUrl || location.hash !== '#preview-reset') return;
+    const rows = Fake.rows();
+    rows.forEach((r) => { delete r.drawnAt; delete r.gifteeId; });
+    Fake.save(rows);
+  }
+  previewReset();
+  addEventListener('hashchange', previewReset);
+
+  // Who's in: names only, alphabetical. PIN-checked like everything else on the card.
+  // -> { ok: true, participants: [names] } | { ok: false, error }
+  Api.participants = async function ({ id, pin }) {
+    if (CONFIG.apiUrl) return post({ action: 'participants', id, pin });
+    await Fake.wait(300);
+    const rows = Fake.rows();
+    const row = rows.find((r) => r.id === id);
+    if (!row || row.pin !== pin) return { ok: false, error: 'wrong_pin' };
+    return { ok: true, participants: fakeParticipants(rows) };
+  };
+
+  // Draw (reveal) your giftee. Marks drawnAt the first time.
+  // -> { ok: true, giftee: { name, wishlist }, firstTime } | { ok: false, error: 'not_assigned' | 'wrong_pin' | 'locked' | 'no_match' }
+  Api.draw = async function ({ id, pin }) {
+    if (CONFIG.apiUrl) return post({ action: 'draw', id, pin });
+    await Fake.wait(1100);
+    if (phase() !== 'draw') return { ok: false, error: 'not_assigned' };
+    const rows = Fake.rows();
+    const row = rows.find((r) => r.id === id);
+    if (!row) return { ok: false, error: 'no_match' };
+    if (row.lockedUntil > Date.now()) return { ok: false, error: 'locked', until: row.lockedUntil };
+    if (row.pin !== pin) return { ok: false, error: 'wrong_pin' };
+    // Preview only: the real assignment happens in the Sheet ("Assign giftees": one loop, households kept apart, encrypted).
+    if (!row.gifteeId && rows.length >= 2) {
+      const order = rows.map((r) => r.id).sort(() => Math.random() - 0.5);
+      order.forEach((rid, i) => { rows.find((r) => r.id === rid).gifteeId = order[(i + 1) % order.length]; });
+    }
+    const giftee = fakeGiftee(rows, row);
+    const firstTime = !row.drawnAt;
+    if (firstTime) row.drawnAt = new Date().toString();
+    Fake.save(rows);
+    return { ok: true, giftee, firstTime };
+  };
+
+  // Save a wishlist edit. -> { ok: true, wishlist } | { ok: false, error: 'closed' | 'wrong_pin' | 'locked' | 'no_match' }
+  Api.update = async function ({ id, pin, wishlist }) {
+    if (CONFIG.apiUrl) return post({ action: 'update', id, pin, wishlist });
+    await Fake.wait(800);
+    if (phase() !== 'open') return { ok: false, error: 'closed' };
+    const rows = Fake.rows();
+    const row = rows.find((r) => r.id === id);
+    if (!row) return { ok: false, error: 'no_match' };
+    if (row.lockedUntil > Date.now()) return { ok: false, error: 'locked', until: row.lockedUntil };
+    if (row.pin !== pin) return { ok: false, error: 'wrong_pin' };
+    row.wishlist = String(wishlist || '').slice(0, 1000);
+    row.updatedAt = new Date().toString();
+    Fake.save(rows);
+    return { ok: true, wishlist: row.wishlist };
+  };
+
+  /* ---- Who is this? The device remembers {id, name} (never the PIN); a personal link carries ?id= ---- */
+  function rememberMe(id, name) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ id, name })); } catch (e) {}
+  }
+  function forgetMe() {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    try {
+      const u = new URL(location.href);
+      if (u.searchParams.has('id')) { u.searchParams.delete('id'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+    } catch (e) {}
+  }
+  function linkId() {
+    try { return new URLSearchParams(location.search).get('id'); } catch (e) { return null; }
+  }
+  function storedMe() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; }
+  }
+  // Start working out who this is while the gift and welcome animation play.
+  // -> { kind: 'known', id, name } | { kind: 'badlink' } | { kind: 'new' }
+  function whoIsThis() {
+    const fromLink = linkId();
+    const fromDevice = storedMe();
+    const id = fromLink || (fromDevice && fromDevice.id);
+    if (!id) return Promise.resolve({ kind: 'new' });
+    return Api.lookup(id).then((r) => {
+      if (r && r.ok) return { kind: 'known', id, name: r.name, viaLink: !!fromLink };
+      if (fromLink) return { kind: 'badlink' };
+      forgetMe(); // the remembered entry no longer exists
+      return { kind: 'new' };
+    }).catch(() => (fromDevice && fromDevice.id === id ? { kind: 'known', id, name: fromDevice.name } : { kind: 'new' }));
+  }
+  let whoPromise = whoIsThis();
+
+  /* ---- Registration form ---- */
+  const register = $('register');
+  const fName = $('fName'), fWish = $('fWish'), fPin = $('fPin');
+  $('regTag').textContent = CONFIG.title + ' ' + CONFIG.year;
+  function refreshTexts() {
+    $('pmForgot').textContent = 'Forgot it? Message ' + CONFIG.organizer + ' to reset it.';
+    $('fForgot').textContent = 'Forgot your PIN? Message ' + CONFIG.organizer + ' to reset it.';
+    $('pmEdit').textContent = "You'll need it to view or edit your card until registration closes (" + fmtClose() + ').';
+  }
+
+  function showRegister() {
+    clearInterval(cdTimer);
+    $('fErr').hidden = true;
+    show(register);
+  }
+  $('regBack').addEventListener('click', () => {
+    $('joinActions').hidden = false;
+    $('declined').hidden = true;
+    showJoin();
+  });
+
+  function setErr(input, errEl, msg) {
+    errEl.textContent = msg || '';
+    errEl.hidden = !msg;
+    if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    if (msg) input.setAttribute('aria-describedby', errEl.id); else if (input === fPin) input.setAttribute('aria-describedby', 'hPin'); else input.removeAttribute('aria-describedby');
+  }
+  fPin.addEventListener('input', () => {
+    fPin.value = fPin.value.replace(/\D/g, '').slice(0, 4);
+    if (!$('ePin').hidden && /^\d{4}$/.test(fPin.value)) setErr(fPin, $('ePin'), '');
+  });
+  fName.addEventListener('input', () => { if (!$('eName').hidden && fName.value.trim()) setErr(fName, $('eName'), ''); });
+  $('peekPin').addEventListener('click', () => {
+    const showIt = fPin.type === 'password';
+    fPin.type = showIt ? 'text' : 'password';
+    $('peekPin').setAttribute('aria-pressed', String(showIt));
+    $('peekPin').setAttribute('aria-label', showIt ? 'Hide PIN' : 'Show PIN');
+  });
+
+  $('regForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    $('fErr').hidden = true;
+    const name = fName.value.trim().replace(/\s+/g, ' ');
+    let firstBad = null;
+    if (!name) { setErr(fName, $('eName'), 'Please enter your name.'); firstBad = firstBad || fName; }
+    else setErr(fName, $('eName'), '');
+    if (!/^\d{4}$/.test(fPin.value)) { setErr(fPin, $('ePin'), 'Your PIN needs exactly 4 digits.'); firstBad = firstBad || fPin; }
+    else setErr(fPin, $('ePin'), '');
+    if (firstBad) { firstBad.focus(); return; }
+    openPinModal();
+  });
+
+  /* ---- PIN confirmation modal ---- */
+  const modal = $('pinModal'), boxes = [...$('pmBoxes').querySelectorAll('input')];
+  const pmConfirm = $('pmConfirm'), pmErr = $('pmErr');
+  let sending = false;
+  const typed = () => boxes.map((b) => b.value).join('');
+
+  function openPinModal() {
+    boxes.forEach((b) => { b.value = ''; });
+    pmErr.textContent = '';
+    $('pmBoxes').classList.remove('bad');
+    pmConfirm.disabled = true;
+    pmConfirm.textContent = 'Confirm & join';
+    modal.hidden = false;
+    setTimeout(() => boxes[0].focus(), 50);
+  }
+  function closePinModal(focusEl) {
+    if (sending) return;
+    modal.hidden = true;
+    (focusEl || $('regSubmit')).focus();
+  }
+  boxes.forEach((b, i) => {
+    b.addEventListener('input', () => {
+      const digits = b.value.replace(/\D/g, '');
+      if (digits.length > 1) {
+        // Pasted or autofilled several digits: spread them across the boxes.
+        digits.slice(0, 4 - i).split('').forEach((d, k) => { boxes[i + k].value = d; });
+        boxes[Math.min(3, i + digits.length - 1)].focus();
+      } else {
+        b.value = digits;
+        if (digits && i < 3) boxes[i + 1].focus();
+      }
+      $('pmBoxes').classList.remove('bad');
+      pmErr.textContent = '';
+      pmConfirm.disabled = typed().length !== 4;
+    });
+    b.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !b.value && i > 0) { boxes[i - 1].value = ''; boxes[i - 1].focus(); pmConfirm.disabled = true; }
+      if (e.key === 'Enter' && !pmConfirm.disabled) pmConfirm.click();
+    });
+  });
+  modal.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePinModal();
+    if (e.key === 'Tab') {
+      // Keep focus inside the modal.
+      const f = [...modal.querySelectorAll('input,button:not([disabled])')];
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  modal.addEventListener('click', (e) => { if (e.target === modal) closePinModal(); });
+  $('pmChange').addEventListener('click', () => {
+    if (sending) return;
+    fPin.value = '';
+    closePinModal(fPin);
+  });
+
+  pmConfirm.addEventListener('click', async () => {
+    if (sending) return;
+    if (typed() !== fPin.value) {
+      const g = $('pmBoxes');
+      g.classList.add('bad');
+      g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
+      pmErr.textContent = "PINs don't match, try again.";
+      boxes.forEach((b) => { b.value = ''; });
+      pmConfirm.disabled = true;
+      boxes[0].focus();
+      return;
+    }
+    const name = fName.value.trim().replace(/\s+/g, ' ');
+    sending = true;
+    pmConfirm.disabled = true;
+    pmConfirm.innerHTML = 'Joining<span class="dots"></span>';
+    $('pmChange').disabled = true;
+    try {
+      const res = await Api.register({ name, wishlist: fWish.value.trim(), pin: fPin.value });
+      sending = false;
+      $('pmChange').disabled = false;
+      if (res && res.ok) {
+        rememberMe(res.id, name);
+        modal.hidden = true;
+        justJoined = { id: res.id, name, wishlist: fWish.value.trim(), pin: fPin.value };
+        showSaved(res.id, name);
+        return;
+      }
+      if (res && res.error === 'closed') {
+        modal.hidden = true;
+        showJoin();
+        return;
+      }
+      if (res && res.error === 'name_taken') {
+        modal.hidden = true;
+        setErr(fName, $('eName'), "That name's taken, try adding a last initial.");
+        fName.focus();
+        return;
+      }
+      throw new Error('unknown');
+    } catch (err) {
+      sending = false;
+      $('pmChange').disabled = false;
+      pmConfirm.disabled = false;
+      pmConfirm.textContent = 'Try again';
+      pmErr.textContent = "Couldn't reach the server. Check your connection and try again.";
+    }
+  });
+
+  /* ---- Saved: "You're in" + personal link ---- */
+  const saved = $('saved');
+  let myLink = '';
+  function linkFor(id) {
+    const base = CONFIG.siteUrl || 'https://your-site.example/secret-santa/';
+    return base + (base.includes('?') ? '&' : '?') + 'id=' + encodeURIComponent(id);
+  }
+  function burstConfetti() {
+    const colors = ['#F2C14E', '#FFFFFF', '#E8414F', '#7BC47F', '#6EC1FF'];
+    let html = '';
+    for (let i = 0; i < 16; i++) {
+      html += `<span class="sconf" style="background:${colors[i % 5]};--a:${(i * 22.5).toFixed(0)}deg;--d:-${(70 + Math.random() * 50).toFixed(0)}px"></span>`;
+    }
+    $('sconf').innerHTML = html;
+  }
+  function showSaved(id, name) {
+    me = { id, name };
+    whoPromise = Promise.resolve({ kind: 'known', id, name });
+    myLink = linkFor(id);
+    $('savedTitle').textContent = "You're in, " + name + '!';
+    $('myLink').textContent = myLink;
+    $('sampleNote').hidden = !!CONFIG.siteUrl;
+    $('linkStatus').textContent = '';
+    $('copyLink').querySelector('span').textContent = 'Copy link';
+    $('shareLink').hidden = typeof navigator.share !== 'function';
+    try {
+      $('remindText').textContent = 'The draw opens after registration closes on ' +
+        fmtClose() +
+        '. Come back then to pick your giftee.';
+    } catch (e) {}
+    burstConfetti();
+    show(saved);
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    try {
+      // Fallback for browsers that block the clipboard API.
+      const t = document.createElement('textarea');
+      t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      const ok = document.execCommand('copy');
+      t.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+  let copyTimer = null;
+  $('copyLink').addEventListener('click', async () => {
+    const label = $('copyLink').querySelector('span');
+    if (await copyText(myLink)) {
+      label.textContent = 'Copied!';
+      $('linkStatus').textContent = '';
+    } else {
+      $('linkStatus').textContent = 'Copying is blocked here. Press and hold the link to copy it.';
+    }
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { label.textContent = 'Copy link'; }, 2000);
+  });
+  $('shareLink').addEventListener('click', async () => {
+    try {
+      await navigator.share({
+        title: CONFIG.title + ' ' + CONFIG.year,
+        text: 'My ' + CONFIG.title + ' ' + CONFIG.year + ' link. Open it to view my card and draw my giftee.',
+        url: myLink
+      });
+      $('linkStatus').textContent = '';
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // they closed the share menu
+      const ok = await copyText(myLink);
+      $('linkStatus').textContent = ok
+        ? "Sharing isn't available here, so the link was copied instead."
+        : "Sharing isn't available here. Press and hold the link to copy it.";
+    }
+  });
+  $('viewCard').addEventListener('click', () => { if (justJoined) openCard(justJoined, justJoined.pin); });
+
+  /* ---- Four-digit PIN boxes (reusable) ---- */
+  function pinBoxes(group, { onChange, onEnter }) {
+    const ins = [...group.querySelectorAll('input')];
+    ins.forEach((b, i) => {
+      b.addEventListener('input', () => {
+        const digits = b.value.replace(/\D/g, '');
+        if (digits.length > 1) {
+          digits.slice(0, 4 - i).split('').forEach((d, k) => { ins[i + k].value = d; });
+          ins[Math.min(3, i + digits.length - 1)].focus();
+        } else {
+          b.value = digits;
+          if (digits && i < 3) ins[i + 1].focus();
+        }
+        group.classList.remove('bad');
+        onChange && onChange();
+      });
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !b.value && i > 0) { ins[i - 1].value = ''; ins[i - 1].focus(); onChange && onChange(); }
+        if (e.key === 'Enter') { e.preventDefault(); onEnter && onEnter(); }
+      });
+    });
+    return {
+      value: () => ins.map((b) => b.value).join(''),
+      clear() { ins.forEach((b) => { b.value = ''; }); },
+      focus() { ins[0].focus(); },
+      disable(on) { ins.forEach((b) => { b.disabled = on; }); },
+      shake() {
+        group.classList.add('bad');
+        group.classList.remove('shake'); void group.offsetWidth; group.classList.add('shake');
+      }
+    };
+  }
+
+  /* Lockout timer shared by both screens: "Try again in 9:42" */
+  function lockCountdown(until, errEl, setDisabled, done) {
+    const t = setInterval(tick, 1000);
+    function tick() {
+      const ms = until - Date.now();
+      if (ms <= 0) { clearInterval(t); errEl.textContent = ''; setDisabled(false); done && done(); return; }
+      const m = Math.floor(ms / 60000), s = String(Math.floor(ms / 1000) % 60).padStart(2, '0');
+      errEl.textContent = 'Too many tries. Try again in ' + m + ':' + s + ', or message ' + CONFIG.organizer + ' to reset your PIN.';
+    }
+    setDisabled(true);
+    tick();
+    return t;
+  }
+
+  /* ---- The card (gift tag): view, edit, lock ---- */
+  const cardScr = $('cardScr');
+  const IDLE_MS = 5 * 60 * 1000;
+  let session = null;     // { id, name, wishlist, pin } while the card is open; the PIN lives only here, in memory
+  let editing = false, savingWish = false, idleT = null, cCopyT = null;
+  $('cardTag').textContent = CONFIG.title + ' ' + CONFIG.year;
+
+  function regOpen() { return phase() === 'open'; }
+  function renderWish() {
+    const w = session.wishlist || '';
+    $('cWish').textContent = w;
+    $('cWish').hidden = editing || !w;
+    $('cEmpty').hidden = editing || !!w;
+    $('cEdit').hidden = !editing;
+    $('viewBtns').hidden = editing || !regOpen();
+    $('editBtns').hidden = !editing;
+    $('editBtn').textContent = w ? 'Edit wishlist' : 'Add ideas';
+    $('cEmpty').textContent = regOpen()
+      ? 'Your wishlist is empty. Add a few ideas to help your Secret Santa.'
+      : 'Your wishlist is empty.';
+  }
+  function openCard(card, pin) {
+    if (phase() === 'draw') { openDraw(card, pin); return; }
+    rememberMe(card.id, card.name);
+    me = { id: card.id, name: card.name };
+    session = { id: card.id, name: card.name, wishlist: card.wishlist || '', pin, participants: card.participants || [] };
+    editing = false;
+    $('cardTitle').textContent = 'Your card';
+    $('cFrom').textContent = 'From: ' + card.name;
+    $('cSaved').textContent = ''; $('cSaved').classList.remove('bad');
+    $('cLink').textContent = linkFor(card.id);
+    $('cCopy').querySelector('span').textContent = 'Copy link';
+    tickMinis('cCd');
+    renderWho('c');
+    renderWish();
+    show(cardScr);
+    bumpIdle();
+  }
+  function startEdit() {
+    if (!regOpen()) { renderWish(); return; }
+    editing = true;
+    $('cEdit').value = session.wishlist;
+    $('cSaved').textContent = '';
+    renderWish();
+    $('cEdit').focus();
+  }
+  function dirty() { return editing && $('cEdit').value.trim() !== (session.wishlist || '').trim(); }
+  function stopEdit() { editing = false; renderWish(); $('editBtn').focus(); }
+
+  $('editBtn').addEventListener('click', startEdit);
+  $('cancelBtn').addEventListener('click', () => { if (dirty()) askDiscard(stopEdit); else stopEdit(); });
+  $('saveBtn').addEventListener('click', async () => {
+    if (savingWish) return;
+    const text = $('cEdit').value.trim();
+    if (text === (session.wishlist || '').trim()) { stopEdit(); return; }
+    savingWish = true;
+    $('saveBtn').disabled = true; $('cancelBtn').disabled = true;
+    $('saveBtn').innerHTML = 'Saving<span class="dots"></span>';
+    $('cSaved').textContent = ''; $('cSaved').classList.remove('bad');
+    let res;
+    try { res = await Api.update({ id: session.id, pin: session.pin, wishlist: text }); }
+    catch (e) { res = { ok: false, error: 'network' }; }
+    savingWish = false;
+    $('saveBtn').disabled = false; $('cancelBtn').disabled = false;
+    $('saveBtn').textContent = 'Save';
+    if (res.ok) {
+      session.wishlist = res.wishlist;
+      editing = false;
+      renderWish();
+      $('cSaved').textContent = 'Saved.';
+      setTimeout(() => { if ($('cSaved').textContent === 'Saved.') $('cSaved').textContent = ''; }, 3000);
+      return;
+    }
+    $('cSaved').classList.add('bad');
+    if (res.error === 'closed') {
+      editing = false; renderWish();
+      tickMinis();
+      $('cSaved').textContent = "Registration closed before this could be saved.";
+    } else if (res.error === 'wrong_pin' || res.error === 'locked') {
+      lockCard('Your PIN was reset or changed. Please enter it again.', true);
+    } else {
+      $('cSaved').textContent = "Couldn't save. Check your connection and try again.";
+    }
+  });
+
+  /* Lock: back to Welcome back, PIN needed again */
+  function lockCard(message, force) {
+    if (!force && dirty()) { askDiscard(() => lockCard(message, true)); return; }
+    clearTimeout(idleT);
+    editing = false;
+    session = null;
+    showBack();
+    if (message) $('bErr').textContent = message;
+  }
+  $('lockBtn').addEventListener('click', () => lockCard());
+
+  /* ---- The draw: tap the satchel, a card pops out, reveal the giftee ---- */
+  const drawScr = $('drawScr');
+  let drawing = false;
+  $('drawTag').textContent = CONFIG.title + ' ' + CONFIG.year;
+  function openDraw(card, pin) {
+    rememberMe(card.id, card.name);
+    me = { id: card.id, name: card.name };
+    session = { id: card.id, name: card.name, wishlist: card.wishlist || '', pin, participants: card.participants || [] };
+    editing = false;
+    $('dErr').textContent = '';
+    $('dwrap').classList.remove('revealed');
+    $('stage2').classList.remove('busy', 'popped');
+    $('sackBtn').disabled = false;
+    $('dWho').hidden = true;
+    renderWho('d');
+    if (card.drawn && card.giftee) {
+      // Already drew: the giftee came with the PIN check, so open directly on the revealed tag.
+      fillReveal(card.giftee);
+      $('sackPart').hidden = true;
+      $('revealPart').classList.remove('pre');
+      $('revealPart').hidden = false;
+      $('dwrap').classList.add('revealed');
+      $('revealTag').classList.remove('settle', 'flip');
+      $('dWho').hidden = false;
+      show(drawScr);
+      bumpIdle();
+      return;
+    }
+    $('revealPart').hidden = true;
+    // Already drew but the giftee wasn't included: fetch it without ever showing the bag.
+    $('sackPart').hidden = !!card.drawn;
+    show(drawScr);
+    bumpIdle();
+    if (card.drawn) fetchGiftee(false);
+  }
+  async function fetchGiftee(ceremony) {
+    if (drawing) return;
+    drawing = true;
+    $('dErr').textContent = '';
+    if (ceremony) { $('stage2').classList.add('busy'); $('sackBtn').disabled = true; $('dHint').textContent = 'Rummaging…'; }
+    let res;
+    try { res = await Api.draw({ id: session.id, pin: session.pin }); }
+    catch (e) { res = { ok: false, error: 'network' }; }
+    drawing = false;
+    $('stage2').classList.remove('busy');
+    $('dHint').textContent = 'Your giftee is waiting inside.';
+    if (!res.ok) {
+      $('sackBtn').disabled = false;
+      if (res.error === 'wrong_pin' || res.error === 'locked' || res.error === 'no_match') { lockCard('Please enter your PIN again.', true); return; }
+      if (res.error === 'not_assigned') { lockCard('', true); return; }
+      $('sackPart').hidden = false; $('revealPart').hidden = true;
+      $('dErr').textContent = "Couldn't reach the server. Check your connection and tap the sack again.";
+      if (!ceremony) show(drawScr);
+      return;
+    }
+    fillReveal(res.giftee);
+    if (ceremony && !reduced) {
+      // 1) card shoots out and stops mid-air  2) flips to show the name  3) short hold  4) grows into the full tag
+      const st = $('stage2');
+      st.classList.remove('popped', 'flipped'); void st.offsetWidth; st.classList.add('popped');
+      setTimeout(() => st.classList.add('flipped'), 1000);
+      setTimeout(morphToTag, 1000 + 600 + 500);
+    } else {
+      showReveal();
+    }
+  }
+  function morphToTag() {
+    const card = $('flyCard');
+    const from = card.getBoundingClientRect();
+    // A fixed copy of the card's front takes over, so it can travel across the layout change.
+    const m = document.createElement('div');
+    m.className = 'morph';
+    m.setAttribute('aria-hidden', 'true');
+    m.innerHTML = '<div class="mc"><span class="fto">To</span><span class="fname"></span></div>';
+    m.querySelector('.fname').textContent = $('flyName').textContent;
+    Object.assign(m.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
+    document.body.appendChild(m);
+    card.style.visibility = 'hidden';
+    $('sackPart').classList.add('fading');
+    setTimeout(() => {
+      // Switch to the reveal layout (heading and tag still invisible), then measure where the tag sits.
+      $('sackPart').hidden = true;
+      $('sackPart').classList.remove('fading');
+      const rp = $('revealPart');
+      rp.classList.add('pre');
+      rp.hidden = false;
+      $('dwrap').classList.add('revealed');
+      const tag = $('revealTag');
+      tag.classList.remove('flip', 'settle');
+      const to = tag.getBoundingClientRect();
+      void rp.offsetWidth;
+      rp.querySelectorAll('.rleft').forEach((el) => { el.style.opacity = '1'; });
+      const anim = m.animate([
+        { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', borderRadius: '10px' },
+        { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', borderRadius: '18px 18px 22px 22px' }
+      ], { duration: 650, easing: 'cubic-bezier(.3,.9,.35,1)', fill: 'forwards' });
+      // The small card's text fades out as it starts growing; the full tag's text fades in at the end.
+      m.querySelector('.mc').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+      const done = () => {
+        rp.classList.remove('pre');
+        rp.querySelectorAll('.rleft').forEach((el) => { el.style.opacity = ''; });
+        tag.classList.add('settle');
+        $('dWho').hidden = false;
+        updateWhoFade($('dWhoList'));
+        m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }).onfinish = () => m.remove();
+        card.style.visibility = '';
+        $('stage2').classList.remove('popped', 'flipped');
+        $('revealTitle').setAttribute('tabindex', '-1');
+        $('revealTitle').focus();
+      };
+      anim.onfinish = done;
+    }, 300);
+  }
+  function renderWho(p) {
+    if (!session) return;
+    const list = $(p + 'WhoList');
+    const names = session.participants || [];
+    $(p + 'WhoN').textContent = '(' + names.length + ')';
+    list.textContent = '';
+    for (const n of names) {
+      const li = document.createElement('li');
+      const isMe = nameKey(n) === nameKey(session.name);
+      if (isMe) {
+        li.className = 'me';
+        li.innerHTML = '<svg viewBox="0 0 24 24" fill="#B8860B" aria-hidden="true"><path d="M12 2l2.6 6.6L21 9.3l-5 4.4 1.5 6.8L12 17l-5.5 3.5L8 13.7 3 9.3l6.4-.7z"/></svg>';
+        li.appendChild(document.createTextNode(n + ' (you)'));
+      } else {
+        li.textContent = n;
+      }
+      if (!isMe && /\(sample\)$/.test(n)) li.className = 'sample';
+      list.appendChild(li);
+    }
+    layoutWho(list);
+  }
+  function layoutWho(list) {
+    const cols = matchMedia('(min-width:900px)').matches ? 3 : 2;
+    const rows = Math.max(1, Math.ceil(list.children.length / cols));
+    list.style.gridTemplateRows = 'repeat(' + rows + ', auto)';
+    // Measure after the screen is shown (lists are filled just before their screen appears).
+    requestAnimationFrame(() => updateWhoFade(list));
+  }
+  function updateWhoFade(list) {
+    const more = list.scrollHeight - list.clientHeight - list.scrollTop > 4;
+    list.classList.toggle('fade', more);
+  }
+  for (const id of ['cWhoList', 'dWhoList']) $(id).addEventListener('scroll', () => updateWhoFade($(id)), { passive: true });
+  addEventListener('resize', () => { for (const id of ['cWhoList', 'dWhoList']) if ($(id).children.length) layoutWho($(id)); });
+  /* Refresh the list once a minute while it's on screen, so newcomers appear. */
+  setInterval(async () => {
+    if (!session || document.hidden) return;
+    const onCard = !cardScr.hidden, onReveal = !drawScr.hidden && !$('dWho').hidden;
+    if (!onCard && !onReveal) return;
+    try {
+      const r = await Api.participants({ id: session.id, pin: session.pin });
+      if (r && r.ok && session) { session.participants = r.participants; renderWho(onCard ? 'c' : 'd'); }
+    } catch (e) {}
+  }, 60000);
+  function fillReveal(g) {
+    $('gName').textContent = g.name;
+    $('flyName').textContent = g.name;
+    $('gWish').textContent = g.wishlist || '';
+    $('gWish').hidden = !g.wishlist;
+    $('gEmpty').hidden = !!g.wishlist;
+    $('gFrom').textContent = 'From: you (shh!)';
+  }
+  function showReveal() {
+    $('dWho').hidden = false;
+    requestAnimationFrame(() => updateWhoFade($('dWhoList')));
+    $('sackPart').hidden = true;
+    $('revealPart').hidden = false;
+    $('dwrap').classList.add('revealed');
+    const tag = $('revealTag');
+    tag.classList.remove('flip'); void tag.offsetWidth; tag.classList.add('flip');
+    $('revealTitle').focus && $('revealTitle').setAttribute('tabindex', '-1');
+    $('revealTitle').focus();
+  }
+  $('sackBtn').addEventListener('click', () => fetchGiftee(true));
+  $('drawLock').addEventListener('click', () => lockCard());
+
+  /* Auto-lock after 5 minutes without activity */
+  function bumpIdle() {
+    clearTimeout(idleT);
+    if (!session) return;
+    idleT = setTimeout(() => { if (session) lockCard('Locked after 5 minutes without activity.', true); }, IDLE_MS);
+  }
+  for (const ev of ['pointerdown', 'keydown', 'input', 'scroll']) {
+    document.addEventListener(ev, () => { if (session && (!cardScr.hidden || !drawScr.hidden)) bumpIdle(); }, { passive: true, capture: true });
+  }
+
+  $('cCopy').addEventListener('click', async () => {
+    const label = $('cCopy').querySelector('span');
+    label.textContent = (await copyText($('cLink').textContent)) ? 'Copied!' : 'Press and hold the link to copy';
+    clearTimeout(cCopyT);
+    cCopyT = setTimeout(() => { label.textContent = 'Copy link'; }, 2000);
+  });
+
+  /* "Discard your changes?" */
+  const discardModal = $('discardModal');
+  let onDiscard = null;
+  function askDiscard(fn) {
+    onDiscard = fn;
+    discardModal.hidden = false;
+    setTimeout(() => $('dKeep').focus(), 30);
+  }
+  function closeDiscard() { discardModal.hidden = true; onDiscard = null; }
+  $('dKeep').addEventListener('click', () => { closeDiscard(); $('cEdit').focus(); });
+  $('dDiscard').addEventListener('click', () => { const fn = onDiscard; closeDiscard(); fn && fn(); });
+  discardModal.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeDiscard(); $('cEdit').focus(); }
+    if (e.key === 'Tab') {
+      const k = $('dKeep'), d = $('dDiscard');
+      if (e.shiftKey && document.activeElement === k) { e.preventDefault(); d.focus(); }
+      else if (!e.shiftKey && document.activeElement === d) { e.preventDefault(); k.focus(); }
+    }
+  });
+
+  /* ---- Routing after the welcome animation ---- */
+  let me = null; // { id, name } once known
+  let justJoined = null; // the card just registered on this visit (lets "View my card" skip the PIN)
+  function applySettings(st) {
+    if (!st || !st.ok) throw new Error('bad settings');
+    const t = new Date(st.closesAt).getTime();
+    if (!isNaN(t)) closeAt = t;
+    assigned = st.assigned === true || String(st.assigned).toUpperCase() === 'TRUE';
+    if (st.organizer) CONFIG.organizer = String(st.organizer);
+    refreshTexts();
+  }
+  let settingsPromise = Api.settings().then(applySettings);
+  settingsPromise.catch(() => {});
+
+  async function route() {
+    try { await settingsPromise; }
+    catch (e) { show($('offline')); return; }
+    let who;
+    try { who = await whoPromise; } catch (e) { who = { kind: 'new' }; }
+    if (who.kind === 'known') { me = { id: who.id, name: who.name }; showBack(); return; }
+    $('joinNote').hidden = who.kind !== 'badlink';
+    $('joinNote').textContent = who.kind === 'badlink' ? "We couldn't find that link. Open your card with your name and PIN instead." : '';
+    showJoin();
+  }
+
+  $('retryBtn').addEventListener('click', () => {
+    $('retryBtn').innerHTML = 'Connecting<span class="dots"></span>';
+    $('retryBtn').disabled = true;
+    settingsPromise = Api.settings().then(applySettings);
+    settingsPromise.catch(() => {});
+    whoPromise = whoIsThis();
+    settingsPromise.then(route, () => {}).finally(() => { $('retryBtn').textContent = 'Try again'; $('retryBtn').disabled = false; });
+  });
+
+  /* Every second: tick the countdowns and react when the phase changes (e.g. the deadline passes).
+     Every minute: re-read the settings, so running "Assign giftees" in the Sheet shows up without a refresh. */
+  let lastPhase = null;
+  function rerenderForPhase() {
+    if (!join.hidden) renderJoin();
+    if (!back.hidden && me) renderBack();
+    if (!cardScr.hidden && session) {
+      if (phase() !== 'open' && editing && !dirty()) editing = false;
+      renderWish();
+    }
+    if (!register.hidden && phase() !== 'open') { modal.hidden = true; showJoin(); }
+  }
+  setInterval(() => {
+    const ph = phase();
+    if (ph !== lastPhase) { lastPhase = ph; rerenderForPhase(); }
+    tickCountdown();
+    tickMinis();
+  }, 1000);
+  setInterval(() => {
+    if (document.hidden) return;
+    Api.settings().then(applySettings).catch(() => {});
+  }, 60000);
+  addEventListener('hashchange', () => { Api.settings().then(applySettings).then(rerenderForPhase).catch(() => {}); });
+
+  /* ---- Welcome back ---- */
+  const back = $('back');
+  const bPins = pinBoxes($('bBoxes'), {
+    onChange: () => { $('bErr').textContent = ''; $('bOpen').disabled = bPins.value().length !== 4 || bBusy; },
+    onEnter: () => { if (!$('bOpen').disabled) $('bOpen').click(); }
+  });
+  let bBusy = false, bLockT = null;
+  $('backTag').textContent = CONFIG.title + ' ' + CONFIG.year;
+  function renderBack() {
+    const ph = phase();
+    $('backTitle').textContent = ph === 'draw' ? 'The draw is open, ' + me.name + '!' : 'Welcome back, ' + me.name + '!';
+    $('backLede').textContent = ph === 'draw' ? 'Enter your PIN to pick your card.' : 'Enter your PIN to open your card.';
+    tickMinis('bCd');
+  }
+  function showBack() {
+    clearInterval(bLockT);
+    renderBack();
+    $('notMe').textContent = 'Not ' + me.name + '?';
+    $('bErr').textContent = '';
+    bPins.clear(); bPins.disable(false);
+    $('bOpen').disabled = true;
+    $('bOpen').textContent = 'Open my card';
+    show(back);
+    setTimeout(() => bPins.focus(), 400);
+  }
+  $('bOpen').addEventListener('click', async () => {
+    if (bBusy || bPins.value().length !== 4) return;
+    bBusy = true;
+    $('bOpen').disabled = true;
+    $('bOpen').innerHTML = 'Opening<span class="dots"></span>';
+    let res;
+    const pin = bPins.value();
+    try { res = await Api.open({ id: me.id, pin }); }
+    catch (e) { res = { ok: false, error: 'network' }; }
+    bBusy = false;
+    $('bOpen').textContent = 'Open my card';
+    if (res.ok) { openCard(res.card, pin); return; }
+    bPins.clear();
+    if (res.error === 'wrong_pin') {
+      bPins.shake();
+      $('bErr').textContent = 'Wrong PIN. ' + res.triesLeft + (res.triesLeft === 1 ? ' try left.' : ' tries left.');
+      bPins.focus();
+    } else if (res.error === 'locked') {
+      bPins.shake();
+      bLockT = lockCountdown(res.until, $('bErr'), (on) => { bPins.disable(on); $('bOpen').disabled = true; }, () => bPins.focus());
+    } else if (res.error === 'no_match') {
+      // The entry was removed since we last checked.
+      forgetMe(); me = null;
+      $('joinNote').hidden = false;
+      $('joinNote').textContent = "We couldn't find your registration. Open your card with your name and PIN, or register again.";
+      showJoin();
+    } else {
+      $('bErr').textContent = "Couldn't reach the server. Check your connection and try again.";
+      $('bOpen').disabled = false;
+    }
+  });
+  $('notMe').addEventListener('click', () => {
+    forgetMe(); me = null;
+    whoPromise = Promise.resolve({ kind: 'new' });
+    $('joinNote').hidden = true;
+    showJoin();
+  });
+
+  /* ---- Find my card (name + PIN) ---- */
+  const find = $('find');
+  const fPins = pinBoxes($('fBoxes'), {
+    onChange: () => { $('findErr').textContent = ''; },
+    onEnter: () => $('findForm').requestSubmit()
+  });
+  let fBusy = false, fLockT = null;
+  $('findTag').textContent = CONFIG.title + ' ' + CONFIG.year;
+  $('findBtn').addEventListener('click', () => {
+    clearInterval(cdTimer); clearInterval(fLockT);
+    $('findErr').textContent = '';
+    fPins.clear(); fPins.disable(false);
+    $('fOpen').disabled = false;
+    show(find);
+    setTimeout(() => $('findName').focus(), 400);
+  });
+  $('findBack').addEventListener('click', () => { $('joinActions').hidden = false; $('declined').hidden = true; showJoin(); });
+  $('findForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (fBusy) return;
+    const name = $('findName').value.trim().replace(/\s+/g, ' ');
+    if (!name) { $('findErr').textContent = 'Please enter your name.'; $('findName').focus(); return; }
+    if (fPins.value().length !== 4) { $('findErr').textContent = 'Please enter your 4-digit PIN.'; fPins.focus(); return; }
+    fBusy = true;
+    $('fOpen').disabled = true;
+    $('fOpen').innerHTML = 'Opening<span class="dots"></span>';
+    let res;
+    const pin = fPins.value();
+    try { res = await Api.open({ name, pin }); }
+    catch (err) { res = { ok: false, error: 'network' }; }
+    fBusy = false;
+    $('fOpen').textContent = 'Open my card';
+    $('fOpen').disabled = false;
+    if (res.ok) { me = { id: res.card.id, name: res.card.name }; openCard(res.card, pin); return; }
+    fPins.clear();
+    if (res.error === 'locked') {
+      fPins.shake();
+      fLockT = lockCountdown(res.until, $('findErr'), (on) => { fPins.disable(on); $('fOpen').disabled = on; });
+    } else if (res.error === 'wrong_pin' || res.error === 'no_match') {
+      // Same message either way, so this can't be used to check who has registered.
+      fPins.shake();
+      $('findErr').textContent = "Name or PIN doesn't match.";
+      fPins.focus();
+    } else {
+      $('findErr').textContent = "Couldn't reach the server. Check your connection and try again.";
+    }
+  });
+
+
+  /* ---- Gift gate: the tap that unlocks sound and starts the show ---- */
+  const gate = $('gate');
+  function buildSparks() {
+    const box = $('sparks');
+    const colors = ['#F2C14E', '#FFFFFF', '#FF4D5E', '#7BC47F', '#6EC1FF'];
+    let html = '';
+    for (let i = 0; i < 18; i++) {
+      html += `<span class="gsp" style="background:${colors[i % 5]};--a:${(i * 20).toFixed(0)}deg;--d:-${(90 + Math.random() * 70).toFixed(0)}px"></span>`;
+    }
+    box.innerHTML = html;
+  }
+  function openGift() {
+    if (gate.hidden || gate.classList.contains('loading') || gate.classList.contains('opening')) return;
+    if (musicWanted) { Music.start(); paintMusic(); }
+    gate.classList.add('opening');
+    // The mute button only appears once the music has started.
+    musicBtn.hidden = false;
+    musicBtn.classList.add('show');
+    setTimeout(() => {
+      gate.classList.add('leaving');
+      setTimeout(() => {
+        gate.hidden = true;
+        gate.classList.remove('leaving', 'opening');
+        // Preview only: #preview-reset skips the welcome animation and goes straight to the PIN.
+        if (!CONFIG.apiUrl && location.hash === '#preview-reset') { route(); return; }
+        play();
+      }, reduced ? 0 : 450);
+    }, reduced ? 0 : 650);
+  }
+  gate.addEventListener('click', openGift);
+
+  function play() {
+    clearInterval(cdTimer);
+    for (const s of document.querySelectorAll('.screen')) s.hidden = s !== welcome;
+    buildText();
+    buildConfetti();
+    welcome.style.setProperty('--dur', CONFIG.durationMs + 'ms');
+    restartAnimations(welcome.querySelector('.stage'));
+    restartAnimations(welcome.querySelector('.foot'));
+    welcome.hidden = false;
+    fitStage();
+    ready = false;
+    welcome.classList.remove('ready');
+    clearTimeout(timer);
+    // No auto-advance: the user moves on by tapping once "Tap anywhere to continue" shows.
+    timer = setTimeout(() => { ready = true; welcome.classList.add('ready'); }, reduced ? 300 : CONFIG.durationMs + 400);
+  }
+
+  welcome.addEventListener('click', finish);
+  document.title = CONFIG.title + ' ' + CONFIG.year;
+  buildLights();
+  buildCandles();
+  buildSnow();
+  buildSparks();
+  paintMusic();
+  // Start on a spinner until the music is decoded (or 10 s pass / it fails, then the synth covers),
+  // then show the gift; the welcome animation plays after it is opened.
+  Promise.race([
+    Music.whenReady.catch(() => {}),
+    new Promise((r) => setTimeout(r, 10000))
+  ]).then(() => gate.classList.remove('loading'));
+}
+</script>
+</body>
+</html>

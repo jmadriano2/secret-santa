@@ -1,0 +1,5 @@
+# Only the site files are published.
+*
+!index.html
+!jingle-bells.mp3
+!.gitignore
