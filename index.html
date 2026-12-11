@@ -254,6 +254,25 @@ h1{margin:0;font:800 clamp(36px,min(13.5vw,calc(var(--vh)*9)),84px)/1.04 'Bricol
 .declined{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
 .declined p{margin:0;color:var(--soft)}
 .closednote{margin:0;font-size:15px;color:var(--soft)}
+/* "Draw my giftee": pops in front and center when the deadline passes, then a breathing gold halo,
+   a gold light running round the border, and little stars twinkling at the edges */
+@property --traceang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.btn.primary.drawcta{position:relative;font-size:19px;border:3px solid transparent;
+  background:linear-gradient(var(--red),var(--red)) padding-box,conic-gradient(from var(--traceang),var(--red) 0 62%,#FFE7A3 78%,var(--gold) 86%,var(--red) 98%) border-box;
+  animation:ctapop .6s cubic-bezier(.3,1.4,.5,1) both,halobreathe 2.6s .6s ease-in-out infinite,tracespin 2.4s linear infinite}
+.btn.primary.drawcta:active{animation:none;transform:translateY(4px);box-shadow:0 2px 0 #9E1B2C}
+.drawcta svg{width:22px;height:22px;vertical-align:-4px;margin-right:8px}
+.cspark{position:absolute;width:16px;height:16px;pointer-events:none;opacity:0;animation:twinklestar 1.8s ease-in-out infinite}
+.cspark::before{content:'';position:absolute;inset:0;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.cspark:nth-of-type(1){left:-6px;top:-8px;animation-delay:.7s}
+.cspark:nth-of-type(2){right:10%;top:-12px;width:12px;height:12px;animation-delay:1.3s}
+.cspark:nth-of-type(3){right:-6px;bottom:2px;animation-delay:.2s}
+.cspark:nth-of-type(4){left:28%;bottom:-14px;width:12px;height:12px;animation-delay:1s}
+.cspark:nth-of-type(5){left:60%;top:-14px;width:10px;height:10px;animation-delay:1.6s}
+@keyframes ctapop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
+@keyframes halobreathe{0%,100%{box-shadow:0 6px 0 #9E1B2C,0 0 10px 0 rgba(242,193,78,.25)}50%{box-shadow:0 6px 0 #9E1B2C,0 0 34px 8px rgba(242,193,78,.6)}}
+@keyframes tracespin{to{--traceang:360deg}}
+@keyframes twinklestar{0%,100%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:1;transform:scale(1) rotate(45deg)}70%{opacity:0;transform:scale(.4) rotate(90deg)}}
 #join.enter .jwrap>*{animation:up .5s both}
 #join.enter .jwrap>:nth-child(2){animation-delay:.08s}
 #join.enter .jwrap>:nth-child(3){animation-delay:.16s}
@@ -267,6 +286,9 @@ h1{margin:0;font:800 clamp(36px,min(13.5vw,calc(var(--vh)*9)),84px)/1.04 'Bricol
   .jwrap>.card{grid-area:card}
   #joinActions,#declined,#closedNote{grid-area:act}
   #findBtn{grid-area:find;justify-self:start}
+  /* In the draw, "Draw my giftee" takes the buttons' place and the note moves under it */
+  #jDrawBtn{grid-area:act}
+  #jDrawBtn:not([hidden])~#closedNote{grid-area:find}
 }
 
 /* Placeholder for the next screen */
@@ -288,6 +310,7 @@ h1{margin:0;font:800 clamp(36px,min(13.5vw,calc(var(--vh)*9)),84px)/1.04 'Bricol
       </div>
       <p class="cddate" id="cdDate"></p>
     </div>
+    <button class="btn primary drawcta" id="jDrawBtn" type="button" hidden><i class="cspark"></i><i class="cspark"></i><i class="cspark"></i><i class="cspark"></i><i class="cspark"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-1.5-3-5-4-5-1.5S10 9 12 9c2 0 5 1 5-1.5S13.5 6 12 9z"/></svg>Draw my giftee</button>
     <div class="actions" id="joinActions">
       <p class="joinnote" id="joinNote" role="status" hidden></p>
       <button class="btn primary" id="yesBtn" type="button">Yes, count me in!</button>
@@ -692,6 +715,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
         <div class="mu"><span class="mnum" data-u="s">00</span><span class="mlab">sec</span></div>
       </div>
     </div>
+    <button class="btn primary drawcta" id="cDrawBtn" type="button" hidden><i class="cspark"></i><i class="cspark"></i><i class="cspark"></i><i class="cspark"></i><i class="cspark"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-1.5-3-5-4-5-1.5S10 9 12 9c2 0 5 1 5-1.5S13.5 6 12 9z"/></svg>Draw my giftee</button>
     </div>
     <article class="gtag" aria-label="Your gift tag">
       <span class="string" aria-hidden="true"></span>
@@ -769,6 +793,26 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
 #drawScr .gtag.flip{animation:flipin .7s cubic-bezier(.3,1.2,.5,1) both}
 .giftee{margin:2px 0 16px;font:800 clamp(30px,8.5vw,40px)/1.05 'Bricolage Grotesque',sans-serif;color:#9E1B2C;overflow-wrap:anywhere}
 .secret{margin:0;font-size:15px;color:var(--soft)}
+/* After the reveal: the tag flips between your giftee and your own wishlist (tap the tag or the button),
+   and the heading slides to match. Each half of the turn is 0.3 s; the faces swap when the tag is edge-on. */
+#revealTag{cursor:pointer}
+.fliphint{position:absolute;top:12px;right:14px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#F3ECDD;color:#9E1B2C}
+.fliphint svg{width:17px;height:17px}
+#drawScr .gtag.turnout{animation:tagturnout .3s ease-in both}
+#drawScr .gtag.turnin{animation:tagturnin .32s ease-out both}
+@keyframes tagturnout{from{transform:perspective(900px) rotateY(0)}to{transform:perspective(900px) rotateY(90deg)}}
+@keyframes tagturnin{from{transform:perspective(900px) rotateY(-90deg)}to{transform:perspective(900px) rotateY(0)}}
+#rHead.headout>*{animation:headout .3s ease-in both}
+#rHead.headin>*{animation:headin .32s ease-out both}
+@keyframes headout{to{opacity:0;transform:translateY(-10px)}}
+@keyframes headin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* Welcome back when the draw opens: the old title and the countdown slide out, the new title slides in */
+#back.enter .bwrap>.swapout,#back .bwrap>.swapout{animation:headout .3s ease-in both}
+#back.enter .bwrap>.swapin,#back .bwrap>.swapin{animation:headin .32s ease-out both}
+.mfrom{margin:2px 0 16px;font:800 clamp(26px,7vw,32px)/1.1 'Bricolage Grotesque',sans-serif;color:#0F3D2E;overflow-wrap:anywhere}
+#dWho[hidden] ~ #dFlipBtn{display:none}
+#dFlipBtn{animation:up .5s .25s both}
+#dFlipBtn svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
 #drawLock{color:var(--soft);align-self:center}
 #drawLock svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
 .derr{min-height:20px;margin:0;font-size:14px;font-weight:500;color:#FFB3BC}
@@ -791,6 +835,11 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
 .whomodal .who{padding:0;background:none;box-shadow:none}
 .whomodal .glist{max-height:min(60vh,420px)}
 .whomodal #whoClose{margin-top:18px}
+/* Closing Who's in: the reverse of opening (the sheet slides down while the backdrop fades) */
+#whoModal.closing{pointer-events:none;animation:whofadeout .25s ease-in both}
+#whoModal.closing .modal{animation:whosheetout .25s ease-in both}
+@keyframes whofadeout{to{opacity:0}}
+@keyframes whosheetout{to{transform:translateY(60px);opacity:0}}
 
 /* Phones: every screen fits the screen height without scrolling.
    --s runs from 0 (screen 520px tall or less) to 260px (780px or taller); each size goes from its
@@ -839,6 +888,13 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
   .reveal{gap:calc(8px + var(--s)*.0308)}
   .gtag{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:calc(30px + var(--s)*.0385) 18px calc(14px + var(--s)*.0308)}
   .gtag>*{flex:none}
+  /* The reveal tag's two faces pass the shrinking down to the wishlist inside them */
+  .gtag>#gFace,.gtag>#mFace{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  #gFace>*,#mFace>*{flex:none}
+  #gFace>.wtext,#mFace>.wtext{flex:0 1 auto;min-height:0}
+  /* Who's in and My wishlist side by side under the tag */
+  #rFoot{display:flex;flex-direction:row;gap:10px}
+  #rFoot>.btn{flex:1 1 0;width:auto}
   .reveal .gtag{margin-top:calc(14px + var(--s)*.0308)}
   .from{font-size:calc(22px + var(--s)*.0385);margin-bottom:calc(8px + var(--s)*.0308)}
   .giftee{font-size:min(clamp(30px,8.5vw,40px),calc(26px + var(--s)*.0538));margin-bottom:calc(8px + var(--s)*.0308)}
@@ -947,26 +1003,38 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
       <p class="derr" id="dErr" role="alert"></p>
     </div>
     <div class="reveal" id="revealPart" hidden>
-      <div class="rleft">
+      <div class="rleft" id="rHead">
         <h2 id="revealTitle">You're Secret Santa for…</h2>
-        <p class="secret">Keep it secret! Only you can see this.</p>
+        <p class="secret" id="revealSub">Keep it secret! Only you can see this.</p>
       </div>
       <article class="gtag" id="revealTag" aria-labelledby="gName">
         <span class="string" aria-hidden="true"></span>
         <span class="hole" aria-hidden="true"></span>
-        <p class="tofrom">To</p>
-        <p class="giftee" id="gName"></p>
-        <p class="wlabel">Their wishlist</p>
-        <p class="wtext" id="gWish"></p>
-        <p class="wempty" id="gEmpty" hidden>They haven't added a wishlist. Surprise them!</p>
-        <p class="tofrom" id="gFrom" style="margin-top:14px"></p>
+        <span class="fliphint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg></span>
+        <div id="gFace">
+          <p class="tofrom">To</p>
+          <p class="giftee" id="gName"></p>
+          <p class="wlabel">Their wishlist</p>
+          <p class="wtext" id="gWish"></p>
+          <p class="wempty" id="gEmpty" hidden>They haven't added a wishlist. Surprise them!</p>
+          <p class="tofrom" id="gFrom" style="margin-top:14px"></p>
+        </div>
+        <div id="mFace" hidden>
+          <p class="tofrom">To: your Secret Santa</p>
+          <p class="mfrom" id="mFrom"></p>
+          <p class="wlabel">Your wishlist</p>
+          <p class="wtext" id="mWish"></p>
+          <p class="wempty" id="mEmpty" hidden>You didn't add a wishlist.</p>
+          <p class="tofrom" id="mNote" style="margin-top:14px"></p>
+        </div>
       </article>
-      <div class="rleft">
+      <div class="rleft" id="rFoot">
         <section class="who" id="dWho" aria-labelledby="dWhoTitle">
         <h3 id="dWhoTitle">Who's in <span id="dWhoN"></span></h3>
         <ul class="glist" id="dWhoList" tabindex="0" aria-label="Registered participants"></ul>
       </section>
         <button class="btn outline whobtn" id="dWhoBtn" type="button" aria-haspopup="dialog">Who's in <span id="dWhoBtnN"></span></button>
+        <button class="btn outline" id="dFlipBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/></svg><span id="dFlipLbl">My wishlist</span></button>
         <button class="btn ghost" id="drawLock" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock</button>
       </div>
     </div>
@@ -1006,9 +1074,9 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
     year: '2026',
     durationMs: 4800,  // Santa's flight; "Tap anywhere to continue" appears 0.4 s after
     // Sample settings for the preview. Once the Sheet is connected these come from its Settings tab.
-    closesAt: '2026-12-15T12:00:00+08:00', // registration deadline: Dec 15, 2026, 12:00 PM Philippine time
+    closesAt: '2026-12-11T21:00:00+08:00', // registration deadline: Dec 11, 2026, 9:00 PM Philippine time
     organizer: 'Jade',                      // shown in "Forgot it? Message Jade to reset it."
-    assigned: false,                        // true once you've run "Assign giftees" in the Sheet (only allowed after the deadline)
+    assigned: false,                        // true once you've run "Assign giftees" in the Sheet (can be done before the deadline; the draw opens at the deadline)
     apiUrl: 'https://script.google.com/macros/s/AKfycbzm0XMCBfjj-DFkHN3dmg_ZsxKZa1Klv5_rgFUVRqlr3K-sG-Yr2PvtBdTmvvnqQ8B4/exec', // Apps Script web app URL; empty = simulated backend (preview)
     siteUrl: 'https://jmadriano2.github.io/secret-santa/',                       // the hosted app's address, e.g. https://<you>.github.io/secret-santa/ ; empty = sample link
 
@@ -1334,8 +1402,12 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
      draw:    deadline passed and giftees assigned (the satchel) */
   let closeAt = new Date(CONFIG.closesAt).getTime();
   let assigned = !!CONFIG.assigned;
+  // The server's clock, so a phone whose clock is a few seconds fast doesn't open the draw before the server does.
+  // (The settings reply carries the server's time; the gap is measured when it arrives, so it errs slightly late.)
+  let clockSkew = 0;
+  function serverNow() { return Date.now() + clockSkew; }
   function phase() {
-    if (Date.now() < closeAt) return 'open';
+    if (serverNow() < closeAt) return 'open';
     return assigned ? 'draw' : 'waiting';
   }
   function fmtClose(opts) {
@@ -1384,12 +1456,13 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
   // (used while a screen is being set up, so it's right from the first frame).
   function tickMinis(force) {
     const ph = phase();
-    const ms = Math.max(0, closeAt - Date.now());
+    const ms = Math.max(0, closeAt - serverNow());
     const p = (n) => String(n).padStart(2, '0');
     const vals = { d: p(Math.floor(ms / 864e5)), h: p(Math.floor(ms / 36e5) % 24), m: p(Math.floor(ms / 6e4) % 60), s: p(Math.floor(ms / 1e3) % 60) };
     for (const mc of MINIS) {
       const box = $(mc.box);
       if (!box || (box.closest('.screen').hidden && mc.box !== force)) continue;
+      if (holdBackCd && mc.box === 'bCd') continue; // fading out on Welcome back as the draw opens
       const label = box.querySelector('.mcdlabel'), units = box.querySelector('.mcdunits'), wait = $(mc.wait);
       if (ph === 'open') {
         box.hidden = false; label.hidden = false; units.hidden = false; wait.hidden = true;
@@ -1412,21 +1485,39 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
 
   function tickCountdown() {
     if (phase() !== 'open') return;
-    const ms = Math.max(0, closeAt - Date.now());
+    const ms = Math.max(0, closeAt - serverNow());
     const p = (n) => String(n).padStart(2, '0');
     setNum(cdEls.d, p(Math.floor(ms / 864e5)));
     setNum(cdEls.h, p(Math.floor(ms / 36e5) % 24));
     setNum(cdEls.m, p(Math.floor(ms / 6e4) % 60));
     setNum(cdEls.s, p(Math.floor(ms / 1e3) % 60));
   }
-  const JOIN_TITLE = $('joinTitle').textContent, JOIN_LEDE = $('joinLede').textContent;
+  const JOIN_TITLE = $('joinTitle').textContent, JOIN_LEDE = $('joinLede').textContent, CLOSED_NOTE = $('closedNote').textContent;
+  const CD_LABEL = $('cdLabel').textContent, B_CD_LABEL = $('bCdLabel').textContent;
   function renderJoin() {
     const ph = phase();
+    // In the draw, "Draw my giftee" (name + PIN) replaces the small "Already registered?" link.
+    $('jDrawBtn').hidden = ph !== 'draw';
+    $('findBtn').hidden = ph === 'draw';
+    $('closedNote').textContent = ph === 'draw'
+      ? "Didn't sign up? Registration is closed. Message " + CONFIG.organizer + ' if you think this is a mistake.'
+      : CLOSED_NOTE;
     $('cdDate').textContent = 'Closes ' + fmtClose({ weekday: 'short', year: 'numeric' }) + ' (Philippine time)';
-    if (ph === 'open') {
+    if (ph === 'open' && assigned) {
+      // Giftees were assigned before the deadline: sign-ups are closed, the countdown runs to the draw.
+      $('joinTitle').textContent = 'Registration is closed';
+      $('joinLede').textContent = 'Giftees have been assigned. The draw opens when the countdown ends.'; $('joinLede').hidden = false;
+      $('cdCard').hidden = false; $('cdLabel').hidden = false; $('cdUnits').hidden = false; $('cdDate').hidden = false; $('cdWait').hidden = true;
+      $('cdLabel').textContent = 'The draw opens in';
+      $('cdDate').textContent = 'Opens ' + fmtClose({ weekday: 'short', year: 'numeric' }) + ' (Philippine time)';
+      $('joinActions').hidden = true; $('declined').hidden = true;
+      $('closedNote').hidden = false;
+      tickCountdown();
+    } else if (ph === 'open') {
       $('joinTitle').textContent = JOIN_TITLE;
       $('joinLede').textContent = JOIN_LEDE; $('joinLede').hidden = false;
       $('cdCard').hidden = false; $('cdLabel').hidden = false; $('cdUnits').hidden = false; $('cdDate').hidden = false; $('cdWait').hidden = true;
+      $('cdLabel').textContent = CD_LABEL;
       if ($('declined').hidden) $('joinActions').hidden = false;
       $('closedNote').hidden = true;
       tickCountdown();
@@ -1438,12 +1529,12 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
       $('joinActions').hidden = true; $('declined').hidden = true;
       $('closedNote').hidden = false;
     } else {
-      $('joinTitle').textContent = 'The draw has started';
+      $('joinTitle').textContent = 'The draw is open!';
       $('joinLede').hidden = false;
-      $('joinLede').textContent = 'Registration is closed and the draw has started. Only people who signed up can draw. Message ' + CONFIG.organizer + ' if you think this is a mistake.';
+      $('joinLede').textContent = 'Signed up? Tap below and enter your name and PIN to draw your giftee.';
       $('cdCard').hidden = true;
       $('joinActions').hidden = true; $('declined').hidden = true;
-      $('closedNote').hidden = true;
+      $('closedNote').hidden = false;
     }
   }
   function showJoin() {
@@ -1480,22 +1571,26 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
   };
 
   const Api = {
-    // -> { ok: true, closesAt, assigned, organizer }
+    // -> { ok: true, closesAt, assigned, organizer, now }   (now = the server's clock, ms)
     async settings() {
       if (CONFIG.apiUrl) return post({ action: 'settings' });
       await Fake.wait(250);
       // Preview only: add #preview-waiting or #preview-draw to the address to try those phases.
+      // #preview-soon: giftees already assigned, deadline 60 s from now (#preview-soon-30 for 30 s, etc.).
       const h = location.hash;
       const past = new Date(Date.now() - 60000).toISOString();
-      if (h === '#preview-waiting') return { ok: true, closesAt: past, assigned: false, organizer: CONFIG.organizer };
-      if (h === '#preview-draw' || h === '#preview-reset') return { ok: true, closesAt: past, assigned: true, organizer: CONFIG.organizer };
-      return { ok: true, closesAt: CONFIG.closesAt, assigned: !!CONFIG.assigned, organizer: CONFIG.organizer };
+      const now = Date.now();
+      if (h === '#preview-waiting') return { ok: true, closesAt: past, assigned: false, organizer: CONFIG.organizer, now };
+      if (h === '#preview-draw' || h === '#preview-reset') return { ok: true, closesAt: past, assigned: true, organizer: CONFIG.organizer, now };
+      if (previewSoonAt) return { ok: true, closesAt: new Date(previewSoonAt).toISOString(), assigned: true, organizer: CONFIG.organizer, now };
+      return { ok: true, closesAt: CONFIG.closesAt, assigned: !!CONFIG.assigned, organizer: CONFIG.organizer, now };
     },
     // -> { ok: true, id } | { ok: false, error: 'name_taken' | 'closed' }
+    // 'closed' also once giftees are assigned, so a late sign-up can't leave someone without a giftee.
     async register({ name, wishlist, pin }) {
       if (CONFIG.apiUrl) return post({ action: 'register', name, wishlist, pin });
       await Fake.wait(900);
-      if (phase() !== 'open') return { ok: false, error: 'closed' };
+      if (phase() !== 'open' || assigned) return { ok: false, error: 'closed' };
       const rows = Fake.rows();
       if (rows.some((row) => nameKey(row.name) === nameKey(name))) return { ok: false, error: 'name_taken' };
       const id = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
@@ -1554,8 +1649,13 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
 
   // Preview only: #preview-reset clears this browser's "already drawn" marks (and simulated giftees),
   // so entering your PIN shows the bag again. Does nothing once the real Sheet is connected.
+  // #preview-soon also starts from a clean draw, and arms its countdown.
+  let previewSoonAt = 0;
   function previewReset() {
-    if (CONFIG.apiUrl || location.hash !== '#preview-reset') return;
+    if (CONFIG.apiUrl) return;
+    const soon = /^#preview-soon(?:-(\d+))?$/.exec(location.hash);
+    previewSoonAt = soon ? Date.now() + (Number(soon[1]) || 60) * 1000 : 0;
+    if (location.hash !== '#preview-reset' && !soon) return;
     const rows = Fake.rows();
     rows.forEach((r) => { delete r.drawnAt; delete r.gifteeId; });
     Fake.save(rows);
@@ -1789,6 +1889,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
       if (res && res.error === 'closed') {
         modal.hidden = true;
         showJoin();
+        refreshSettings(); // picks up "giftees assigned", which turns Join into "Registration is closed"
         return;
       }
       if (res && res.error === 'name_taken') {
@@ -1837,8 +1938,17 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
         fmtClose() +
         '. Come back then to pick your giftee.';
     } catch (e) {}
+    renderSavedView();
     burstConfetti();
     show(saved);
+  }
+  // In the draw, "View my card" becomes the big "Draw my giftee" button.
+  const VIEW_HTML = $('viewCard').innerHTML;
+  function renderSavedView() {
+    const draw = phase() === 'draw';
+    $('viewCard').className = draw ? 'btn primary drawcta' : 'btn ghost';
+    $('viewCard').innerHTML = draw ? $('jDrawBtn').innerHTML : VIEW_HTML;
+    if (draw) $('remindText').textContent = 'Registration has closed and the draw is open.';
   }
 
   async function copyText(text) {
@@ -1954,15 +2064,17 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
   }
   // On phones a long wishlist scrolls inside the tag; a soft fade at the bottom shows there's more.
   function updateWishFade() {
-    for (const id of ['cWish', 'gWish']) {
+    for (const id of ['cWish', 'gWish', 'mWish']) {
       const el = $(id);
       el.classList.toggle('fade', el.scrollHeight - el.clientHeight - el.scrollTop > 4);
     }
   }
-  for (const id of ['cWish', 'gWish']) $(id).addEventListener('scroll', updateWishFade, { passive: true });
+  for (const id of ['cWish', 'gWish', 'mWish']) $(id).addEventListener('scroll', updateWishFade, { passive: true });
   addEventListener('resize', () => requestAnimationFrame(updateWishFade));
   function openCard(card, pin) {
-    if (phase() === 'draw') { openDraw(card, pin); return; }
+    // In the draw, people who haven't drawn yet land on their card first, where "Draw my giftee" glows;
+    // people who already drew go straight to their revealed tag.
+    if (phase() === 'draw' && card.drawn) { openDraw(card, pin); return; }
     rememberMe(card.id, card.name);
     me = { id: card.id, name: card.name };
     session = { id: card.id, name: card.name, wishlist: card.wishlist || '', pin, participants: card.participants || [] };
@@ -1976,9 +2088,24 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
     tickMinis('cCd');
     renderWho('c');
     renderWish();
+    $('cDrawBtn').hidden = phase() !== 'draw';
     show(cardScr);
     bumpIdle();
   }
+  // The deadline passed while the card was open: close any popup, end editing (the server would refuse
+  // the save now anyway) and show "Draw my giftee" front and center. The PIN is still in memory.
+  function cardToDraw() {
+    closeWho();
+    if (!discardModal.hidden) closeDiscard();
+    editing = false;
+    renderWish();
+    if (document.activeElement && cardScr.contains(document.activeElement)) document.activeElement.blur();
+    $('cDrawBtn').hidden = false;
+  }
+  $('cDrawBtn').addEventListener('click', () => {
+    if (!session) { lockCard('', true); return; }
+    openDraw({ id: session.id, name: session.name, wishlist: session.wishlist, participants: session.participants, drawn: false }, session.pin);
+  });
   function startEdit() {
     if (!regOpen()) { renderWish(); return; }
     editing = true;
@@ -2028,7 +2155,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
 
   /* Lock: back to Welcome back, PIN needed again */
   function lockCard(message, force) {
-    closeWho();
+    closeWho(true);
     if (!force && dirty()) { askDiscard(() => lockCard(message, true)); return; }
     clearTimeout(idleT);
     editing = false;
@@ -2205,7 +2332,62 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
     $('gWish').hidden = !g.wishlist;
     $('gEmpty').hidden = !!g.wishlist;
     $('gFrom').textContent = 'From: you (shh!)';
+    // The back of the tag: your own wishlist, as your Secret Santa sees it.
+    const w = (session && session.wishlist) || '';
+    $('mFrom').textContent = 'From: ' + (session ? session.name : '');
+    $('mWish').textContent = w;
+    $('mWish').hidden = !w;
+    $('mEmpty').hidden = !!w;
+    $('mNote').textContent = 'Your wishlist is final. Message ' + CONFIG.organizer + ' if something needs changing.';
+    setTagFace(false, false);
   }
+
+  /* Flip the revealed tag between your giftee and your own wishlist; the heading slides to match */
+  let mineShown = false, turning = false;
+  const REVEAL_TITLE = $('revealTitle').textContent, REVEAL_SUB = $('revealSub').textContent;
+  function setTagFace(mine, animate) {
+    const tag = $('revealTag'), head = $('rHead');
+    const swap = () => {
+      mineShown = mine;
+      $('gFace').hidden = mine;
+      $('mFace').hidden = !mine;
+      tag.setAttribute('aria-labelledby', mine ? 'mFrom' : 'gName');
+      $('revealTitle').textContent = mine ? 'Your wishlist' : REVEAL_TITLE;
+      $('revealSub').textContent = mine ? 'This is what your Secret Santa sees.' : REVEAL_SUB;
+      $('dFlipLbl').textContent = mine ? 'My giftee' : 'My wishlist';
+      requestAnimationFrame(updateWishFade);
+    };
+    if (!animate || reduced) { swap(); return; }
+    turning = true;
+    tag.classList.remove('flip', 'settle', 'turnin');
+    head.classList.remove('headin');
+    tag.classList.add('turnout'); head.classList.add('headout');
+    setTimeout(() => {
+      // The heading and the two faces can differ in height: measure before and after the swap,
+      // then glide between the two heights while the tag turns back, so nothing below jumps.
+      const faceWas = mine ? $('gFace') : $('mFace'), faceNow = mine ? $('mFace') : $('gFace');
+      const faceH0 = faceWas.offsetHeight, headH0 = head.offsetHeight;
+      swap();
+      const faceH1 = faceNow.offsetHeight, headH1 = head.offsetHeight;
+      const glide = { duration: 320, easing: 'cubic-bezier(.3,.8,.4,1)' };
+      if (faceH0 !== faceH1) faceNow.animate([{ height: faceH0 + 'px', overflow: 'hidden' }, { height: faceH1 + 'px', overflow: 'hidden' }], glide);
+      if (headH0 !== headH1) head.animate([{ height: headH0 + 'px' }, { height: headH1 + 'px' }], glide);
+      tag.classList.replace('turnout', 'turnin');
+      head.classList.replace('headout', 'headin');
+      setTimeout(() => { tag.classList.remove('turnin'); head.classList.remove('headin'); turning = false; }, 340);
+    }, 300);
+  }
+  function flipTag() {
+    // Only once the reveal has finished (Who's in appears at the end of it).
+    if (turning || $('dWho').hidden) return;
+    setTagFace(!mineShown, true);
+  }
+  $('dFlipBtn').addEventListener('click', flipTag);
+  $('revealTag').addEventListener('click', (e) => {
+    // A tap on the tag flips it; selecting text or scrolling the wishlist doesn't.
+    if (String(getSelection && getSelection()) !== '') return;
+    flipTag();
+  });
   function showReveal() {
     $('dWho').hidden = false;
     requestAnimationFrame(() => { updateWhoFade($('dWhoList')); updateWishFade(); });
@@ -2244,6 +2426,7 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
   const whoModal = $('whoModal');
   let whoHome = null, whoOpener = null;
   function openWho(p) {
+    if (whoClosing) closeWho(true); // still sliding away: finish that first
     const sec = $(p + 'Who');
     whoHome = { sec, parent: sec.parentNode, next: sec.nextSibling };
     whoOpener = $(p + 'WhoBtn');
@@ -2252,16 +2435,26 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
     layoutWho($(p + 'WhoList'));
     setTimeout(() => $('whoClose').focus(), 30);
   }
-  function closeWho() {
+  // instant: close without the slide-away (used when the screen is changing underneath anyway).
+  let whoClosing = null;
+  function closeWho(instant) {
     if (whoModal.hidden) return;
-    whoModal.hidden = true;
-    if (whoHome) { whoHome.parent.insertBefore(whoHome.sec, whoHome.next); whoHome = null; }
-    if (whoOpener && whoOpener.offsetParent) whoOpener.focus({ preventScroll: true });
-    whoOpener = null;
+    if (whoClosing && !instant) return;
+    const finish = () => {
+      clearTimeout(whoClosing); whoClosing = null;
+      whoModal.classList.remove('closing');
+      whoModal.hidden = true;
+      if (whoHome) { whoHome.parent.insertBefore(whoHome.sec, whoHome.next); whoHome = null; }
+      if (whoOpener && whoOpener.offsetParent) whoOpener.focus({ preventScroll: true });
+      whoOpener = null;
+    };
+    if (instant || reduced) { finish(); return; }
+    whoModal.classList.add('closing');
+    whoClosing = setTimeout(finish, 260);
   }
   $('cWhoBtn').addEventListener('click', () => openWho('c'));
   $('dWhoBtn').addEventListener('click', () => openWho('d'));
-  $('whoClose').addEventListener('click', closeWho);
+  $('whoClose').addEventListener('click', () => closeWho());
   whoModal.addEventListener('click', (e) => { if (e.target === whoModal) closeWho(); });
   whoModal.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeWho();
@@ -2300,9 +2493,14 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
     if (!st || !st.ok) throw new Error('bad settings');
     const t = new Date(st.closesAt).getTime();
     if (!isNaN(t)) closeAt = t;
+    const sn = Number(st.now);
+    if (st.now !== undefined && isFinite(sn) && sn > 0) clockSkew = sn - Date.now();
+    const wasAssigned = assigned;
     assigned = st.assigned === true || String(st.assigned).toUpperCase() === 'TRUE';
     if (st.organizer) CONFIG.organizer = String(st.organizer);
     refreshTexts();
+    // Giftees assigned (or cleared) before the deadline: sign-ups open or close without a phase change.
+    if (assigned !== wasAssigned) rerenderForPhase();
   }
   let settingsPromise = Api.settings().then(applySettings);
   settingsPromise.catch(() => {});
@@ -2331,24 +2529,42 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
      Every minute: re-read the settings, so running "Assign giftees" in the Sheet shows up without a refresh. */
   let lastPhase = null;
   function rerenderForPhase() {
+    const ph = phase();
     if (!join.hidden) renderJoin();
-    if (!back.hidden && me) renderBack();
-    if (!cardScr.hidden && session) {
-      if (phase() !== 'open' && editing && !dirty()) editing = false;
-      renderWish();
+    if (!back.hidden && me) {
+      if (ph === 'draw' && back.dataset.ph && back.dataset.ph !== 'draw') backToDraw();
+      else renderBack();
     }
-    if (!register.hidden && phase() !== 'open') { modal.hidden = true; showJoin(); }
+    if (!saved.hidden) renderSavedView();
+    if (!cardScr.hidden && session) {
+      if (ph === 'draw') cardToDraw();
+      else {
+        $('cDrawBtn').hidden = true;
+        if (ph !== 'open' && editing && !dirty()) editing = false;
+        renderWish();
+      }
+    }
+    if (!register.hidden && ph !== 'open') { modal.hidden = true; showJoin(); }
   }
+  function refreshSettings() { return Api.settings().then(applySettings).catch(() => {}); }
   setInterval(() => {
     const ph = phase();
-    if (ph !== lastPhase) { lastPhase = ph; rerenderForPhase(); }
+    if (ph !== lastPhase) {
+      const was = lastPhase;
+      lastPhase = ph;
+      rerenderForPhase();
+      // The countdown just hit zero: check the Sheet right away instead of waiting up to a minute.
+      if (was === 'open') refreshSettings();
+    }
     tickCountdown();
     tickMinis();
   }, 1000);
   setInterval(() => {
     if (document.hidden) return;
-    Api.settings().then(applySettings).catch(() => {});
+    refreshSettings();
   }, 60000);
+  // Coming back to the page (phone unlocked, tab switched back): check the Sheet right away.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSettings(); });
   addEventListener('hashchange', () => { Api.settings().then(applySettings).then(rerenderForPhase).catch(() => {}); });
 
   /* ---- Welcome back ---- */
@@ -2362,11 +2578,42 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
   function renderBack() {
     const ph = phase();
     $('backTitle').textContent = ph === 'draw' ? 'The draw is open, ' + me.name + '!' : 'Welcome back, ' + me.name + '!';
-    $('backLede').textContent = ph === 'draw' ? 'Enter your PIN to pick your card.' : 'Enter your PIN to open your card.';
+    $('backLede').textContent = 'Enter your PIN to open your card.';
+    $('bCdLabel').textContent = assigned ? 'The draw opens in' : B_CD_LABEL;
     tickMinis('bCd');
+    back.dataset.ph = ph;
+  }
+  // The deadline passed while Welcome back was on screen: "Welcome back" and the countdown slide out,
+  // "The draw is open" slides in, and the PIN card glides up into the countdown's old place.
+  let backTurning = false, holdBackCd = false;
+  function backToDraw() {
+    if (reduced) { renderBack(); return; }
+    if (backTurning) return;
+    backTurning = true;
+    back.dataset.ph = 'draw'; // so a second phase check during the animation doesn't start it again
+    holdBackCd = true;
+    const title = $('backTitle'), cd = $('bCd');
+    title.classList.add('swapout');
+    cd.classList.add('swapout');
+    setTimeout(() => {
+      // FLIP: note where everything else sits, change the content, then glide each piece from old to new.
+      const movers = [...title.parentNode.children].filter((el) => el !== title && el !== cd && !el.hidden);
+      const before = movers.map((el) => el.getBoundingClientRect().top);
+      cd.classList.remove('swapout');
+      holdBackCd = false;
+      renderBack();
+      title.classList.replace('swapout', 'swapin');
+      movers.forEach((el, i) => {
+        const dy = before[i] - el.getBoundingClientRect().top;
+        if (Math.abs(dy) > 0.5) el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,.8,.4,1)' });
+      });
+      // swapin stays on the title (removing it would replay the screen's entrance); showBack clears it.
+      setTimeout(() => { backTurning = false; }, 340);
+    }, 300);
   }
   function showBack() {
     clearInterval(bLockT);
+    $('backTitle').classList.remove('swapin');
     renderBack();
     $('notMe').textContent = 'Not ' + me.name + '?';
     $('bErr').textContent = '';
@@ -2422,14 +2669,16 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
   });
   let fBusy = false, fLockT = null;
   $('findTag').textContent = CONFIG.title + ' ' + CONFIG.year;
-  $('findBtn').addEventListener('click', () => {
+  function showFind() {
     clearInterval(cdTimer); clearInterval(fLockT);
     $('findErr').textContent = '';
     fPins.clear(); fPins.disable(false);
     $('fOpen').disabled = false;
     show(find);
     setTimeout(() => $('findName').focus(), 400);
-  });
+  }
+  $('findBtn').addEventListener('click', showFind);
+  $('jDrawBtn').addEventListener('click', showFind);
   $('findBack').addEventListener('click', () => { $('joinActions').hidden = false; $('declined').hidden = true; showJoin(); });
   $('findForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -2486,8 +2735,8 @@ textarea.inp{resize:vertical;min-height:120px;line-height:1.5}
       setTimeout(() => {
         gate.hidden = true;
         gate.classList.remove('leaving', 'opening');
-        // Preview only: #preview-reset skips the welcome animation and goes straight to the PIN.
-        if (!CONFIG.apiUrl && location.hash === '#preview-reset') { route(); return; }
+        // Preview only: #preview-reset and #preview-soon skip the welcome animation and go straight to the PIN.
+        if (!CONFIG.apiUrl && (location.hash === '#preview-reset' || previewSoonAt)) { route(); return; }
         play();
       }, reduced ? 0 : 450);
     }, reduced ? 0 : 650);
